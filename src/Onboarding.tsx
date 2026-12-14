@@ -11,7 +11,7 @@ const photos = [
   { src: date, pos: '55% top', alt: 'A couple sharing a Scoopie Cream sundae' },
   { src: splash, pos: '52% top', alt: 'A woman holding out a splashing cup of Scoopie Cream' },
 ]
-const INTERVAL = 1500 // milliseconds between photos
+const INTERVAL = 2000 // milliseconds between photos
 
 export default function Onboarding({ playing }: { playing: boolean }) {
   const [{ now, prev }, setSlide] = useState({ now: 0, prev: 0 })
