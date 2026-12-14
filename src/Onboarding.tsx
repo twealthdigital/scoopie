@@ -13,7 +13,7 @@ const photos = [
 ]
 const INTERVAL = 2000 // milliseconds between photos
 
-export default function Onboarding({ playing }: { playing: boolean }) {
+export default function Onboarding({ playing, onStart }: { playing: boolean; onStart: () => void }) {
   const [{ now, prev }, setSlide] = useState({ now: 0, prev: 0 })
   const go = (i: number) => setSlide(s => (i === s.now ? s : { now: i, prev: s.now }))
 
@@ -36,7 +36,7 @@ export default function Onboarding({ playing }: { playing: boolean }) {
     knob.current!.parentElement!.style.setProperty('--cut', x > 0 ? `${x + 27}px` : '-40px')
   }
   const limit = () => knob.current!.parentElement!.clientWidth - knob.current!.offsetWidth - 12
-  const finish = () => { move(limit()); setDone(true) }
+  const finish = () => { move(limit()); setDone(true); setTimeout(onStart, 700) }
 
   const down = (e: PointerEvent) => {
     if (done) return
