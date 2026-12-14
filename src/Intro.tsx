@@ -1,15 +1,34 @@
-import { useEffect } from 'react'
-import logo from './assets/logo.svg?raw'
+import { useEffect, useRef, useState } from 'react'
+import shadow from './assets/shadow.webp'
+import scoopie from './assets/scoopie.webp'
+import cream from './assets/cream.webp'
+import drips from './assets/drips.webp'
+
+const layers = { shadow, scoopie, cream, drips }
 
 export default function Intro({ onDone }: { onDone: () => void }) {
+  const box = useRef<HTMLDivElement>(null)
+  const [play, setPlay] = useState(false)
+  const [leave, setLeave] = useState(false)
+
+  // Start only once every layer is decoded, so the first frames don't stutter
   useEffect(() => {
-    const t = setTimeout(onDone, 3400)
-    return () => clearTimeout(t)
-  }, [onDone])
+    const imgs = Array.from(box.current!.querySelectorAll('img'))
+    Promise.all(imgs.map(i => i.decode().catch(() => {}))).then(() => setPlay(true))
+  }, [])
+
+  useEffect(() => {
+    if (!play) return
+    const a = setTimeout(() => setLeave(true), 2500)
+    const b = setTimeout(onDone, 2950)
+    return () => { clearTimeout(a); clearTimeout(b) }
+  }, [play, onDone])
 
   return (
-    <div className="intro" onClick={onDone}>
-      <div className="intro-logo" dangerouslySetInnerHTML={{ __html: logo }} />
+    <div className={`intro${play ? ' play' : ''}${leave ? ' leave' : ''}`} onClick={onDone}>
+      <div className="logo" ref={box} role="img" aria-label="Scoopie Cream">
+        {Object.entries(layers).map(([name, src]) => <img key={name} className={name} src={src} alt="" />)}
+      </div>
     </div>
   )
 }
