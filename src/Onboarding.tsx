@@ -1,7 +1,29 @@
-import { useRef, useState, PointerEvent } from 'react'
+import { useEffect, useRef, useState, PointerEvent } from 'react'
 import lady from './assets/lady.webp'
+import friends from './assets/friends.webp'
+import date from './assets/date.webp'
+import splash from './assets/splash.webp'
 
-export default function Onboarding() {
+// pos = which part of the photo stays in view on narrow screens
+const photos = [
+  { src: lady, pos: '40% top', alt: 'A woman enjoying a cup of Scoopie Cream' },
+  { src: friends, pos: '45% top', alt: 'Friends laughing over Scoopie Cream' },
+  { src: date, pos: '55% top', alt: 'A couple sharing a Scoopie Cream sundae' },
+  { src: splash, pos: '52% top', alt: 'A woman holding out a splashing cup of Scoopie Cream' },
+]
+const INTERVAL = 1500 // milliseconds between photos
+
+export default function Onboarding({ playing }: { playing: boolean }) {
+  const [{ now, prev }, setSlide] = useState({ now: 0, prev: 0 })
+  const go = (i: number) => setSlide(s => (i === s.now ? s : { now: i, prev: s.now }))
+
+  // Restarts after every change, so tapping a dot gives that photo its full time
+  useEffect(() => {
+    if (!playing) return
+    const t = setTimeout(() => go((now + 1) % photos.length), INTERVAL)
+    return () => clearTimeout(t)
+  }, [now, playing])
+
   const [done, setDone] = useState(false)
   const knob = useRef<HTMLButtonElement>(null)
   const drag = useRef({ on: false, start: 0, x: 0, max: 0 })
@@ -38,10 +60,18 @@ export default function Onboarding() {
   return (
     <main className="onboard">
       <div className="frame">
-        <img src={lady} alt="A woman enjoying a cup of Scoopie Cream" />
+        {photos.map((p, i) => (
+          <img key={p.src} src={p.src} alt={i === now ? p.alt : ''} style={{ objectPosition: p.pos }}
+            className={i === now ? 'now' : i === prev ? 'prev' : ''} />
+        ))}
         <div className="copy">
           <h1>A scoop of pure joy</h1>
           <p>Creamy scoops, rich berry drizzle, made to make you smile.</p>
+          <nav className="dots" aria-label="Photos">
+            {photos.map((p, i) => (
+              <button key={p.src} aria-label={`Show photo ${i + 1}`} aria-current={i === now} onClick={() => go(i)} />
+            ))}
+          </nav>
           <div className="track">
             <span role="status" className={done ? 'done' : ''}>{done ? 'Welcome to Scoopie!' : 'Slide to get started'}</span>
             <button ref={knob} aria-label="Get started" onPointerDown={down} onPointerMove={drift}

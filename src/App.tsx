@@ -8,7 +8,7 @@ export default function App() {
   // Onboarding sits underneath, so the photo is already loaded when the intro fades
   return (
     <>
-      <Onboarding />
+      <Onboarding playing={!intro} />
       {intro && <Intro onDone={done} />}
     </>
   )
