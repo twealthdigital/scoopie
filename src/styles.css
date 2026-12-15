@@ -195,19 +195,22 @@ body { overflow-x: clip }
 .dock { --spring: linear(0, 0.116, 0.36, 0.618, 0.829, 0.973, 1.052, 1.081, 1.08, 1.062, 1.04, 1.021, 1.006, 0.998, 0.994, 0.993, 0.994, 0.996, 0.998, 0.999, 1, 1, 1.001, 1.001, 1);
   --ease: cubic-bezier(.22, 1, .36, 1); --h: 64px; --cw: 128px; --wine: #90062e;
   position: fixed; z-index: 20; bottom: calc(12px + env(safe-area-inset-bottom)); left: max(0px, calc(50% - 280px)); width: min(100%, 560px); height: var(--h); pointer-events: none }
-.nav { position: absolute; top: 0; left: 12px; width: calc(100% - 24px); height: var(--h); display: grid; grid-template-columns: repeat(5, 1fr) 0fr; padding: 0 5px; border-radius: 99px; pointer-events: auto; overflow: hidden;
-  background: linear-gradient(180deg, #ffffff40, #ffffff1f); border: 1px solid #ffffffb3; -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
-  box-shadow: 0 12px 32px #90062e33, 0 2px 6px #2a061014, inset 0 1px 1px #fffffff2, inset 0 -1px 2px #90062e26;
+.nav { position: absolute; top: 0; left: 12px; width: calc(100% - 24px); height: var(--h); display: grid; grid-template-columns: repeat(5, 1fr) 0fr; padding: 0 5px; background: none; border: 0; pointer-events: auto;
   transition: width .6s var(--ease), left .6s var(--ease), grid-template-columns .6s var(--ease) }
+/* The glass is its own layer behind the icons: see-through tint + blur of whatever is behind, a light edge, and a soft shadow */
+.nav-glass { position: absolute; inset: 0; z-index: 0; border-radius: 99px; pointer-events: none;
+  background: rgba(255, 255, 255, .14); -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, .6);
+  box-shadow: 0 10px 28px rgba(144, 6, 46, .22), inset 0 1px 0 rgba(255, 255, 255, .75), inset 0 -1px 1px rgba(144, 6, 46, .12) }
 
 .nav.compact { grid-template-columns: 1fr 0fr 0fr 0fr 0fr 1fr; width: var(--cw); transition: width .8s var(--spring), left .8s var(--spring), grid-template-columns .8s var(--spring) }
 .nav.compact.right { left: calc(100% - 12px - var(--cw)) }
 .nav.compact.left { left: 12px }
 
 .nav-item { position: relative; min-width: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0; border: 0; border-radius: 99px;
-  background: none; color: #2a061080; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  z-index: 1; background: none; color: rgba(74, 4, 24, .62); cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: opacity .3s .22s, scale .45s .22s var(--ease), color .3s }
-.nav-item svg { position: relative; z-index: 1; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: scale .2s var(--ease) }
+.nav-item svg { display: block; position: relative; z-index: 1; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: scale .2s var(--ease) }
 .nav-item.shop svg { width: 28px; height: 28px }
 .nav-item:active svg { scale: .86 }
 .nav-item:focus-visible { outline: 2px solid #fca52e; outline-offset: -4px }

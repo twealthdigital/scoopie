@@ -55,6 +55,7 @@ export default function NavBar() {
   return (
     <div className="dock" ref={dock}>
       <nav className={`nav${compact ? ' compact' : ''} ${side}`} aria-label="Main">
+        <span className="nav-glass" aria-hidden="true" />
         {tabs.map(t => (
           <button key={t.id} type="button" className={`nav-item ${t.id}${tab === t.id ? ' active' : ''}`}
             aria-label={t.label} aria-current={tab === t.id ? 'page' : undefined}
