@@ -6,7 +6,7 @@ import drips from './assets/drips.webp'
 import cone from './assets/saved-home-images/cone.webp'
 import berry from './assets/banner/berry.webp'
 import splash from './assets/banner/splash.webp'
-import cookies from './assets/banner/cookies.webp'
+import pistachio from './assets/banner/pistachio-cup.webp'
 
 const BANNER_MS = 3500 // time each flavour stays on the banner
 
@@ -17,7 +17,7 @@ const slides: Slide[] = [
   { id: 'choco', words: ['CHOCO', 'SWIRL'], bg: ['#ffe3ec', '#ffc2d4'], fill: ['#c4124a', '#8a0529'], edge: '#4a0418', img: cone, kind: 'cutout', alt: 'Chocolate swirl ice cream cone' },
   { id: 'berry', words: ['BERRY', 'BLAST'], bg: ['#ffe9d6', '#ffc9a6'], fill: ['#a3123b', '#5e0720'], edge: '#2f0210', img: berry, kind: 'cup', size: { h: 292, t: 6, r: -26 }, alt: 'Scoopie cup with berry and cookie swirls' },
   { id: 'splash', words: ['COOKIE', 'SPLASH'], bg: ['#ead6dc', '#c79aa8'], fill: ['#a3123b', '#5e0720'], edge: '#2f0210', img: splash, kind: 'cup', size: { h: 262, t: 8, r: -18 }, alt: 'Scoopie cup of cookies and cream with chocolate splash' },
-  { id: 'cookie', words: ['COOKIE', 'CREAM'], bg: ['#f1f1f3', '#d6d6dc'], fill: ['#3a3a3f', '#0b0b0d'], edge: '#000000', img: cookies, kind: 'photo', size: { h: 335, t: -82, r: 24 }, alt: 'Cookies and cream ice cream with chocolate sauce' },
+  { id: 'pista', words: ['PISTA', 'CRUSH'], bg: ['#eaf7d8', '#c9e8a4'], fill: ['#6a9a1f', '#38600e'], edge: '#1d3306', img: pistachio, kind: 'cup', size: { h: 262, t: 8, r: -18 }, alt: 'Scoopie cup of pistachio ice cream with berry sauce' },
 ]
 
 function Title({ sl }: { sl: Slide }) {
