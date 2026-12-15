@@ -47,7 +47,18 @@ p { margin: 6px 0 12px; opacity: .85 }
 .track button { position: absolute; top: 6px; left: 6px; width: 54px; height: 54px; border: 0; border-radius: 50%; background: #90062e; color: #fff; font-size: 1.8rem; cursor: grab; touch-action: none; transition: transform .25s }
 /* The label dissolves softly ahead of the knob, and returns if you let go early */
 @property --cut { syntax: '<length>'; inherits: true; initial-value: -40px }
-.track { transition: --cut .25s }
+@property --x { syntax: '<length>'; inherits: true; initial-value: 0px }
+.track { transition: --cut .25s, --x .25s }
+/* Faded wine trail left behind the button */
+.trail { position: absolute; top: 6px; left: 6px; height: 54px; width: calc(54px + var(--x)); border-radius: 99px; background: linear-gradient(90deg, #90062e26, #90062ed9) }
+.track span { position: relative }
+.spin { display: block; width: 24px; height: 24px; margin: auto; border: 3px solid #ffffff55; border-top-color: #fff; border-radius: 50%; animation: spin .6s linear infinite }
+@keyframes spin { to { rotate: 360deg } }
+/* Home page: quick fading swipe from the right */
+body { overflow-x: clip }
+.swipe-in { position: relative; z-index: 1; min-height: 100dvh; background: #fff; box-shadow: -20px 0 40px #2a061040; animation: swipe .45s cubic-bezier(.2,.8,.2,1) }
+@keyframes swipe { from { opacity: 0; transform: translateX(100%) } }
+@media (prefers-reduced-motion: reduce) { .swipe-in { animation-duration: .01s } }
 .track span { -webkit-mask-image: linear-gradient(90deg, transparent var(--cut), #000 calc(var(--cut) + 40px)); mask-image: linear-gradient(90deg, transparent var(--cut), #000 calc(var(--cut) + 40px)) }
 .track span.done { -webkit-mask-image: none; mask-image: none; padding: 0 54px 0 0; animation: appear .4s ease-out }
 .track.dragging, .track.dragging button { transition: none }

@@ -32,11 +32,12 @@ export default function Onboarding({ playing, onStart }: { playing: boolean; onS
   const move = (x: number) => {
     drag.current.x = x
     knob.current!.style.transform = `translateX(${x}px)`
+    knob.current!.parentElement!.style.setProperty('--x', `${x}px`) // length of the wine trail
     // Erase the label up to the middle of the knob
     knob.current!.parentElement!.style.setProperty('--cut', x > 0 ? `${x + 27}px` : '-40px')
   }
   const limit = () => knob.current!.parentElement!.clientWidth - knob.current!.offsetWidth - 12
-  const finish = () => { move(limit()); setDone(true); setTimeout(onStart, 700) }
+  const finish = () => { move(limit()); setDone(true); setTimeout(onStart, 600) }
 
   const down = (e: PointerEvent) => {
     if (done) return
@@ -73,10 +74,11 @@ export default function Onboarding({ playing, onStart }: { playing: boolean; onS
             ))}
           </nav>
           <div className="track">
+            <i className="trail" aria-hidden="true" />
             <span role="status" className={done ? 'done' : ''}>{done ? 'Welcome to Scoopie!' : 'Slide to get started'}</span>
             <button ref={knob} aria-label="Get started" onPointerDown={down} onPointerMove={drift}
               onPointerUp={up} onPointerCancel={up}
-              onClick={e => { if (e.detail === 0) finish() }}>»</button>
+              onClick={e => { if (e.detail === 0) finish() }}>{done ? <i className="spin" /> : '»'}</button>
           </div>
         </div>
       </div>
