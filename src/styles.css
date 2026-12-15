@@ -158,9 +158,20 @@ body { overflow-x: clip }
 .bead:focus-visible, .add:focus-visible { outline: 3px solid #fca52e; outline-offset: 2px }
 /* Beads sit in a layer whose top and bottom fade out, so they melt away under the name and the price */
 .fade { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(to bottom, transparent 8%, #000 28%, #000 66%, transparent 88%); mask-image: linear-gradient(to bottom, transparent 8%, #000 28%, #000 66%, transparent 88%) }
-/* Flavour name: plain big black text, top right */
-.name { position: absolute; z-index: 3; top: calc(var(--u) * 12); left: calc(var(--u) * 12); right: calc(var(--u) * 12); text-align: center; white-space: nowrap; font: 400 calc(var(--u) * 46) / 1.1 'Bagel Fat One', 'Baloo 2', sans-serif; color: #000 }
-.name, .price { animation: note-in .5s cubic-bezier(.2,.9,.3,1.2) both }
+/* Soft white fade over the top edge, so the cut where the circle and ring stop is not visible */
+.stage::before { content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: calc(var(--u) * 92); pointer-events: none;
+  background: linear-gradient(#fff 0%, #fff 22%, #ffffffcc 48%, #ffffff66 74%, #fff0 100%) }
+/* Flavour name: big glossy black text, top */
+.name { position: absolute; z-index: 3; top: calc(var(--u) * 12); left: calc(var(--u) * 12); right: calc(var(--u) * 12); text-align: center; white-space: nowrap; font: 400 calc(var(--u) * 46) / 1.1 'Bagel Fat One', 'Baloo 2', sans-serif; color: transparent;
+  /* Glossy black: a glass-like light band across the top of the letters, a faint reflection low down, and a shine that sweeps across now and then */
+  background:
+    linear-gradient(105deg, transparent 38%, #ffffffb3 47%, #fff6 52%, transparent 60%) 0 0 / 250% 100% no-repeat,
+    linear-gradient(180deg, #ffffff00 0 16%, #ffffff99 26%, #ffffff40 46%, #ffffff00 46.5% 100%),
+    linear-gradient(180deg, #2a2a2a 0%, #0c0c0c 30%, #000 50%, #000 72%, #4a4a4a 88%, #1a1a1a 100%);
+  -webkit-background-clip: text; background-clip: text; }
+@keyframes shine { 0%, 55% { background-position: 130% 0, 0 0, 0 0 } 100% { background-position: -30% 0, 0 0, 0 0 } }
+.name { animation: note-in .5s cubic-bezier(.2,.9,.3,1.2) both, shine 4.5s ease-in-out 1s infinite }
+.price { animation: note-in .5s cubic-bezier(.2,.9,.3,1.2) both }
 @keyframes note-in { from { opacity: 0; transform: translateY(10px) } }
 /* Price with the Add button under it, bottom right */
 .buy { position: absolute; z-index: 3; right: calc(var(--u) * 18); bottom: calc(var(--u) * 24); display: flex; flex-direction: column; align-items: flex-end; gap: 6px }
@@ -171,4 +182,4 @@ body { overflow-x: clip }
 .add:active { transform: translateY(3px); box-shadow: 0 1px 0 #fcd9a1 }
 .add svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round }
 .count { position: absolute; top: -8px; right: -4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: #fcd9a1; color: #830429; font-size: .85rem; line-height: 22px; text-align: center }
-@media (prefers-reduced-motion: reduce) { .layer, .layer img, .bead { transition-duration: .01s !important } .name, .price { animation-duration: .01s } }
+@media (prefers-reduced-motion: reduce) { .layer, .layer img, .bead { transition-duration: .01s !important } .name, .price { animation-duration: .01s; animation-iteration-count: 1 } }
