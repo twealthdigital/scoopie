@@ -28,6 +28,9 @@ const moment = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'
 export default function Home() {
   const next = useRef<HTMLElement>(null)
   const [burst, setBurst] = useState(0)
+  const [query, setQuery] = useState('')
+  const [alerts, setAlerts] = useState(false)
+  const found = flavours.filter(([name]) => name.toLowerCase().includes(query.trim().toLowerCase()))
   const tap = () => {
     setBurst(b => b + 1) // replays the explosion
     setTimeout(() => next.current?.scrollIntoView({ behavior: 'smooth' }), 450)
@@ -35,15 +38,26 @@ export default function Home() {
 
   return (
     <div className="home">
-      <header className="brand" role="img" aria-label="Scoopie Cream">
-        {[shadow, scoopie, cream, drips].map(src => <img key={src} src={src} alt="" />)}
+      <header className="topbar">
+        <div className="brand" role="img" aria-label="Scoopie Cream">
+          {[shadow, scoopie, cream, drips].map(src => <img key={src} src={src} alt="" />)}
+        </div>
+        <label className="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+          <input type="search" placeholder="Search flavours" aria-label="Search flavours" value={query} onChange={e => setQuery(e.target.value)} />
+        </label>
+        <button className="bell" aria-label="Notifications" aria-expanded={alerts} onClick={() => setAlerts(!alerts)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8M10 21h4" /></svg>
+        </button>
+        {alerts && <div className="alerts" role="status">No notifications yet.</div>}
       </header>
 
       <section className="hero">
         <ul className="flavours" aria-label="Our flavours">
-          {flavours.map(([name, src]) => (
+          {found.map(([name, src]) => (
             <li key={name}><img src={src} alt="" /><span>{name}</span></li>
           ))}
+          {!found.length && <li className="none">No flavour found</li>}
         </ul>
         <h1>Make a<br />mess.</h1>
         <div className="boom" key={burst}>
