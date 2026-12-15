@@ -6,30 +6,26 @@ body { background: #fff; font-family: 'Baloo 2', system-ui, sans-serif }
 .intro.leave { opacity: 0 }
 .logo { position: relative; width: min(90vw, 800px); aspect-ratio: 1380 / 750 }
 .logo img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transform-origin: 50% 81%; will-change: transform, opacity }
-.play .scoopie { animation: pop 1.5s 1.1s both }
-.play .cream { animation: pop 1.5s 1.2s both }
-.play .shadow { animation: fade .6s 1.8s both }
-.play .drips { animation: drip .7s 2.55s ease-out both }
+.play .scoopie { animation: pop 1.5s 1.8s both }
+.play .cream { animation: pop 1.5s 1.9s both }
+.play .shadow { animation: fade .6s 2.5s both }
+.play .drips { animation: drip .7s 3.25s ease-out both }
 
-/* Step 1: chocolate pours from the top and wine rises from the bottom */
+/* Step 1: wine cream is poured over the top, then white cream over the bottom */
 .intro { overflow: hidden }
-.pour, .tide { position: absolute; left: 0; width: 100% }
-.pour { top: -1px; height: 38vh; transform-origin: top; transform: translateY(-101%) }
-.tide { bottom: -1px; height: 36vh; transform: translateY(101%) }
-.play .pour { animation: pour 1.3s both }
-.play .tide { animation: tide 1s .15s cubic-bezier(.3,1.3,.5,1) both }
-.choc-drop { position: absolute; width: 14px; height: 18px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: #4a1d0c; opacity: 0 }
-.play .choc-drop { animation: fall .8s cubic-bezier(.5,0,1,.6) forwards }
-@keyframes pour {
-  0%   { transform: translateY(-101%) scaleY(1.5); animation-timing-function: cubic-bezier(.3,.6,.4,1) }
-  65%  { transform: translateY(0) scaleY(1.08) }
-  82%  { transform: translateY(0) scaleY(.96) }
-  100% { transform: none }
-}
-.ooze { transform-origin: 0 0; transform: scaleY(.2) }
-.play .ooze { animation: ooze 1.4s .6s cubic-bezier(.3,1.2,.5,1) forwards }
-@keyframes ooze { to { transform: none } }
-@keyframes tide { to { transform: none } }
+.upper, .lower { position: absolute; left: 0; width: 100% }
+.upper { top: -1px; height: 38vh }
+.lower { bottom: -1px; height: 36vh; clip-path: inset(0 0 100% 0) }
+.play .lower { animation: uncover 1.3s .55s cubic-bezier(.45,.05,.35,1) forwards }
+.sheet { transform-origin: 200px 0; transform: translateY(-130px) scaleX(.15) }
+.play .sheet { animation: spread .65s cubic-bezier(.3,.7,.3,1) forwards }
+.run { transform: translateY(var(--from)) }
+.play .run { animation-name: run; animation-timing-function: cubic-bezier(.45,.05,.2,1); animation-fill-mode: forwards }
+.wine-drop { position: absolute; width: 14px; height: 18px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: #72092b; opacity: 0 }
+.play .wine-drop { animation: fall .8s cubic-bezier(.5,0,1,.6) forwards }
+@keyframes uncover { to { clip-path: inset(0) } }
+@keyframes spread { 55% { transform: translateY(0) scaleX(.7) } to { transform: none } }
+@keyframes run { to { transform: none } }
 @keyframes fall { 0% { opacity: 1; transform: scale(.6) } 100% { opacity: 0; transform: translateY(22vh) scaleY(1.3) } }
 @keyframes pop {
   0%   { transform: translate3d(0, 65vh, 0) scale(.15); opacity: 0; animation-timing-function: cubic-bezier(.2,.7,.3,1) }
@@ -70,7 +66,7 @@ p { margin: 6px 0 12px; opacity: .85 }
 .track.dragging, .track.dragging button { transition: none }
 @keyframes appear { from { opacity: 0 } }
 .track button:focus-visible { outline: 3px solid #fca52e }
-@media (prefers-reduced-motion: reduce) { .play .pour, .play .tide { animation-duration: .01s; animation-delay: 0s } .choc-drop { display: none } .play .ooze { animation-duration: .01s; animation-delay: 0s } .play img { animation-duration: .01s !important; animation-delay: 0s !important } }
+@media (prefers-reduced-motion: reduce) { .play .lower, .play .sheet, .play .run { animation-duration: .01s !important; animation-delay: 0s !important } .wine-drop { display: none } .play img { animation-duration: .01s !important; animation-delay: 0s !important } }
 
 /* Home */
 .home { max-width: 560px; margin: auto; background: #fff; color: #2a0610; overflow: clip }

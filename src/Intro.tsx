@@ -20,8 +20,8 @@ export default function Intro({ onDone }: { onDone: () => void }) {
 
   useEffect(() => {
     if (!play) return
-    const a = setTimeout(() => setLeave(true), 3600)
-    const b = setTimeout(onDone, 4050)
+    const a = setTimeout(() => setLeave(true), 4300)
+    const b = setTimeout(onDone, 4750)
     return () => { clearTimeout(a); clearTimeout(b) }
   }, [play, onDone])
 
