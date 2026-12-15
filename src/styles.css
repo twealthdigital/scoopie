@@ -127,3 +127,42 @@ body { overflow-x: clip }
 .circles img { display: block; width: 100%; height: 100%; object-fit: cover }
 @keyframes circle-pop { from { opacity: 0; transform: translateY(24px) scale(.6) } }
 @media (prefers-reduced-motion: reduce) { .circles li { animation-duration: .01s; animation-delay: 0s !important } }
+
+/* Orbit: wine section. A big circle sits half off the left edge, an outer ring of flavours turns around it.
+   Everything is drawn at 390px wide and scaled with --u, so it keeps its shape on any phone. */
+.orbit { container-type: inline-size }
+.stage { --u: calc(100cqw / 390); position: relative; height: calc(var(--u) * 480); overflow: hidden; border-radius: 36px 36px 0 0;
+  background: radial-gradient(circle at calc(var(--u) * -70) 50%, #a4123f 0, #7a0b2d calc(var(--u) * 260), #4d0420 100%) }
+.center { position: absolute; left: calc(var(--u) * -70); top: 50%; width: 0; height: 0 }
+/* The two lines of the outer ring, with a faint band between them */
+.band, .band-in { position: absolute; border-radius: 50%; translate: -50% -50% }
+.band { width: calc(var(--u) * 704); aspect-ratio: 1; border: 1.5px solid #ffffff47;
+  background: radial-gradient(circle, transparent calc(var(--u) * 286), #ffffff12 calc(var(--u) * 288)) }
+.band-in { width: calc(var(--u) * 576); aspect-ratio: 1; border: 1.5px solid #ffffff47 }
+/* Big circle: each flavour is a full circle that turns into place, so its picture sweeps in along the curve */
+.disc { position: absolute; width: calc(var(--u) * 500); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; overflow: hidden;
+  border: 5px solid #fff0f4; box-shadow: 0 0 0 calc(var(--u) * 10) #ffffff1f, 0 18px 40px #2a06108c }
+.layer { position: absolute; inset: 0; transform: rotate(var(--a)); transition: transform .7s cubic-bezier(.3,.8,.25,1), opacity .5s }
+.layer img { position: absolute; left: calc(var(--u) * 300); top: 50%; width: calc(var(--u) * 210); translate: -50% -50%; mix-blend-mode: multiply }
+/* Small flavours riding the outer ring: turn to the angle, push out along the ring, turn back upright */
+.bead { position: absolute; left: calc(var(--u) * -32); top: calc(var(--u) * -32); width: calc(var(--u) * 64); aspect-ratio: 1; padding: 0; overflow: hidden; border-radius: 50%;
+  border: 3px solid #fff; cursor: pointer; opacity: var(--o); box-shadow: 0 6px 14px #2a061066;
+  transform: rotate(var(--a)) translateX(calc(var(--u) * 320)) rotate(calc(var(--a) * -1)) scale(.88);
+  transition: transform .7s cubic-bezier(.3,.8,.25,1), border-color .4s, opacity .4s }
+.bead.front { transform: rotate(var(--a)) translateX(calc(var(--u) * 320)) rotate(calc(var(--a) * -1)) scale(1.22); border-color: #fcd9a1; z-index: 2 }
+.bead img { display: block; width: 100%; height: 100%; object-fit: cover }
+.bead:focus-visible, .arrows button:focus-visible { outline: 3px solid #fca52e; outline-offset: 2px }
+/* Text box, top right */
+.note { position: absolute; z-index: 3; top: calc(var(--u) * 26); right: calc(var(--u) * 16); width: calc(var(--u) * 140); padding: calc(var(--u) * 12) calc(var(--u) * 14) calc(var(--u) * 14);
+  border-radius: 18px 18px 18px 4px; background: #fff0f4; color: #2a0610; rotate: -2deg; box-shadow: 4px 5px 0 #fcd9a1 }
+.note h3 { font: 400 calc(var(--u) * 22) / 1.05 'Bagel Fat One', 'Baloo 2', sans-serif; color: #830429 }
+.note p { margin: 6px 0 0; opacity: 1; font-weight: 600; font-size: calc(var(--u) * 14); line-height: 1.25 }
+.note-in { animation: note-in .5s cubic-bezier(.2,.9,.3,1.2) both }
+@keyframes note-in { from { opacity: 0; transform: translateY(10px) } }
+/* The two round arrows */
+.arrows { position: absolute; z-index: 3; right: calc(var(--u) * 20); bottom: calc(var(--u) * 22); display: flex; gap: calc(var(--u) * 12) }
+.arrows button { display: grid; place-items: center; width: max(44px, calc(var(--u) * 48)); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: #fff0f4; color: #830429; cursor: pointer;
+  box-shadow: 0 4px 0 #fcd9a1; transition: transform .15s, box-shadow .15s }
+.arrows button:active { transform: translateY(3px); box-shadow: 0 1px 0 #fcd9a1 }
+.arrows svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round }
+@media (prefers-reduced-motion: reduce) { .layer, .bead { transition-duration: .01s !important } .note-in { animation-duration: .01s } }
