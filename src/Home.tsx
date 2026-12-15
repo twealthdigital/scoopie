@@ -34,14 +34,6 @@ export default function Home() {
           </div>
           <img src={cone} alt="Chocolate swirl ice cream cone" />
         </article>
-        <article className="pick tall">
-          <h3>Oreo Cream</h3>
-          <p>Cookie crumbs in cold vanilla</p>
-        </article>
-        <article className="pick short">
-          <h3>Berry Choco</h3>
-          <p>Strawberry meets rich chocolate</p>
-        </article>
       </section>
     </div>
   )
