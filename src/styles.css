@@ -133,6 +133,8 @@ body { overflow-x: clip }
 .orbit { container-type: inline-size }
 .stage { --u: calc(100cqw / 390); position: relative; height: calc(var(--u) * 520); overflow: hidden }
 .center { position: absolute; left: calc(var(--u) * -70); top: 50%; width: 0; height: 0 }
+/* The ring of small flavours has its own centre, further right, so it stays clear of the big picture */
+.ring { position: absolute; left: calc(var(--u) * 20); top: 50%; width: 0; height: 0 }
 /* The two lines of the outer ring, with a faint band between them */
 .band, .band-in { position: absolute; border-radius: 50%; translate: -50% -50% }
 .band { width: calc(var(--u) * 704); aspect-ratio: 1; border: 1.5px solid #90062e33;
@@ -154,19 +156,19 @@ body { overflow-x: clip }
 .bead.front { transform: rotate(var(--a)) translateX(calc(var(--u) * 320)) rotate(calc(var(--a) * -1)) scale(1.22); border-color: #fcd9a1 }
 .bead img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20% }
 .bead:focus-visible, .add:focus-visible { outline: 3px solid #fca52e; outline-offset: 2px }
-/* Beads sit in a layer whose top fades out, so they melt away under the name */
-.fade { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(to bottom, transparent 8%, #000 28%); mask-image: linear-gradient(to bottom, transparent 8%, #000 28%) }
+/* Beads sit in a layer whose top and bottom fade out, so they melt away under the name and the price */
+.fade { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(to bottom, transparent 8%, #000 28%, #000 66%, transparent 88%); mask-image: linear-gradient(to bottom, transparent 8%, #000 28%, #000 66%, transparent 88%) }
 /* Flavour name: plain big black text, top right */
-.name { position: absolute; z-index: 3; top: calc(var(--u) * 24); right: calc(var(--u) * 14); width: calc(var(--u) * 165); font: 400 calc(var(--u) * 40) / 1 'Bagel Fat One', 'Baloo 2', sans-serif; color: #000 }
+.name { position: absolute; z-index: 3; top: calc(var(--u) * 12); left: calc(var(--u) * 12); right: calc(var(--u) * 12); text-align: center; white-space: nowrap; font: 400 calc(var(--u) * 46) / 1.1 'Bagel Fat One', 'Baloo 2', sans-serif; color: #000 }
 .name, .price { animation: note-in .5s cubic-bezier(.2,.9,.3,1.2) both }
 @keyframes note-in { from { opacity: 0; transform: translateY(10px) } }
 /* Price with the Add button under it, bottom right */
-.buy { position: absolute; z-index: 3; right: calc(var(--u) * 18); bottom: calc(var(--u) * 24); display: flex; flex-direction: column; align-items: flex-end; gap: 8px }
-.price { font: 400 calc(var(--u) * 34) / 1 'Bagel Fat One', 'Baloo 2', sans-serif; color: #830429; text-shadow: 0 3px 0 #fcd9a1 }
+.buy { position: absolute; z-index: 3; right: calc(var(--u) * 18); bottom: calc(var(--u) * 24); display: flex; flex-direction: column; align-items: flex-end; gap: 6px }
+.price { font: 400 calc(var(--u) * 26) / 1 'Bagel Fat One', 'Baloo 2', sans-serif; color: #830429; text-shadow: 0 3px 0 #fcd9a1 }
 .price small { margin-right: 2px; font: 800 .6em 'Baloo 2', sans-serif }
-.add { position: relative; display: flex; align-items: center; gap: 6px; height: max(44px, calc(var(--u) * 46)); padding: 0 20px 0 14px; border: 0; border-radius: 99px; background: #90062e; color: #fff;
-  font: 800 1.05rem 'Baloo 2', sans-serif; cursor: pointer; box-shadow: 0 4px 0 #fcd9a1; transition: transform .15s, box-shadow .15s }
+.add { position: relative; display: flex; align-items: center; gap: 6px; height: max(36px, calc(var(--u) * 38)); padding: 0 16px 0 11px; border: 0; border-radius: 99px; background: #90062e; color: #fff;
+  font: 800 .9rem 'Baloo 2', sans-serif; cursor: pointer; box-shadow: 0 4px 0 #fcd9a1; transition: transform .15s, box-shadow .15s }
 .add:active { transform: translateY(3px); box-shadow: 0 1px 0 #fcd9a1 }
-.add svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round }
+.add svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round }
 .count { position: absolute; top: -8px; right: -4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: #fcd9a1; color: #830429; font-size: .85rem; line-height: 22px; text-align: center }
 @media (prefers-reduced-motion: reduce) { .layer, .layer img, .bead { transition-duration: .01s !important } .name, .price { animation-duration: .01s } }
