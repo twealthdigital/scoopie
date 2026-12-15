@@ -6,10 +6,28 @@ body { background: #fff; font-family: 'Baloo 2', system-ui, sans-serif }
 .intro.leave { opacity: 0 }
 .logo { position: relative; width: min(90vw, 800px); aspect-ratio: 1380 / 750 }
 .logo img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transform-origin: 50% 81%; will-change: transform, opacity }
-.play .scoopie { animation: pop 1.5s both }
-.play .cream { animation: pop 1.5s .1s both }
-.play .shadow { animation: fade .6s .7s both }
-.play .drips { animation: drip .7s 1.45s ease-out both }
+.play .scoopie { animation: pop 1.5s 1.1s both }
+.play .cream { animation: pop 1.5s 1.2s both }
+.play .shadow { animation: fade .6s 1.8s both }
+.play .drips { animation: drip .7s 2.55s ease-out both }
+
+/* Step 1: chocolate pours from the top and wine rises from the bottom */
+.intro { overflow: hidden }
+.pour, .tide { position: absolute; left: 0; width: 100% }
+.pour { top: -1px; height: 38vh; transform-origin: top; transform: translateY(-101%) }
+.tide { bottom: -1px; height: 22vh; transform: translateY(101%) }
+.play .pour { animation: pour 1.3s both }
+.play .tide { animation: tide 1s .15s cubic-bezier(.3,1.3,.5,1) both }
+.choc-drop { position: absolute; width: 14px; height: 18px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: #4a1d0c; opacity: 0 }
+.play .choc-drop { animation: fall .8s cubic-bezier(.5,0,1,.6) forwards }
+@keyframes pour {
+  0%   { transform: translateY(-101%) scaleY(1.5); animation-timing-function: cubic-bezier(.3,.6,.4,1) }
+  65%  { transform: translateY(0) scaleY(1.08) }
+  82%  { transform: translateY(0) scaleY(.96) }
+  100% { transform: none }
+}
+@keyframes tide { to { transform: none } }
+@keyframes fall { 0% { opacity: 1; transform: scale(.6) } 100% { opacity: 0; transform: translateY(22vh) scaleY(1.3) } }
 @keyframes pop {
   0%   { transform: translate3d(0, 65vh, 0) scale(.15); opacity: 0; animation-timing-function: cubic-bezier(.2,.7,.3,1) }
   10%  { opacity: 1 }
@@ -49,7 +67,7 @@ p { margin: 6px 0 12px; opacity: .85 }
 .track.dragging, .track.dragging button { transition: none }
 @keyframes appear { from { opacity: 0 } }
 .track button:focus-visible { outline: 3px solid #fca52e }
-@media (prefers-reduced-motion: reduce) { .play img { animation-duration: .01s !important; animation-delay: 0s !important } }
+@media (prefers-reduced-motion: reduce) { .play .pour, .play .tide { animation-duration: .01s; animation-delay: 0s } .choc-drop { display: none } .play img { animation-duration: .01s !important; animation-delay: 0s !important } }
 
 /* Home */
 .home { max-width: 560px; margin: auto; background: #fff; color: #2a0610; overflow: clip }

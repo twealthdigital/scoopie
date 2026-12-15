@@ -3,6 +3,7 @@ import shadow from './assets/shadow.webp'
 import scoopie from './assets/scoopie.webp'
 import cream from './assets/cream.webp'
 import drips from './assets/drips.webp'
+import Drip from './Drip'
 
 const layers = { shadow, scoopie, cream, drips }
 
@@ -19,13 +20,14 @@ export default function Intro({ onDone }: { onDone: () => void }) {
 
   useEffect(() => {
     if (!play) return
-    const a = setTimeout(() => setLeave(true), 2500)
-    const b = setTimeout(onDone, 2950)
+    const a = setTimeout(() => setLeave(true), 3600)
+    const b = setTimeout(onDone, 4050)
     return () => { clearTimeout(a); clearTimeout(b) }
   }, [play, onDone])
 
   return (
     <div className={`intro${play ? ' play' : ''}${leave ? ' leave' : ''}`} onClick={onDone}>
+      <Drip />
       <div className="logo" ref={box} role="img" aria-label="Scoopie Cream">
         {Object.entries(layers).map(([name, src]) => <img key={name} className={name} src={src} alt="" />)}
       </div>
