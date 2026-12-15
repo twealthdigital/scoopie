@@ -15,7 +15,7 @@ body { background: #fff; font-family: 'Baloo 2', system-ui, sans-serif }
 .intro { overflow: hidden }
 .pour, .tide { position: absolute; left: 0; width: 100% }
 .pour { top: -1px; height: 38vh; transform-origin: top; transform: translateY(-101%) }
-.tide { bottom: -1px; height: 22vh; transform: translateY(101%) }
+.tide { bottom: -1px; height: 36vh; transform: translateY(101%) }
 .play .pour { animation: pour 1.3s both }
 .play .tide { animation: tide 1s .15s cubic-bezier(.3,1.3,.5,1) both }
 .choc-drop { position: absolute; width: 14px; height: 18px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: #4a1d0c; opacity: 0 }
@@ -26,6 +26,9 @@ body { background: #fff; font-family: 'Baloo 2', system-ui, sans-serif }
   82%  { transform: translateY(0) scaleY(.96) }
   100% { transform: none }
 }
+.ooze { transform-origin: 0 0; transform: scaleY(.2) }
+.play .ooze { animation: ooze 1.4s .6s cubic-bezier(.3,1.2,.5,1) forwards }
+@keyframes ooze { to { transform: none } }
 @keyframes tide { to { transform: none } }
 @keyframes fall { 0% { opacity: 1; transform: scale(.6) } 100% { opacity: 0; transform: translateY(22vh) scaleY(1.3) } }
 @keyframes pop {
@@ -67,7 +70,7 @@ p { margin: 6px 0 12px; opacity: .85 }
 .track.dragging, .track.dragging button { transition: none }
 @keyframes appear { from { opacity: 0 } }
 .track button:focus-visible { outline: 3px solid #fca52e }
-@media (prefers-reduced-motion: reduce) { .play .pour, .play .tide { animation-duration: .01s; animation-delay: 0s } .choc-drop { display: none } .play img { animation-duration: .01s !important; animation-delay: 0s !important } }
+@media (prefers-reduced-motion: reduce) { .play .pour, .play .tide { animation-duration: .01s; animation-delay: 0s } .choc-drop { display: none } .play .ooze { animation-duration: .01s; animation-delay: 0s } .play img { animation-duration: .01s !important; animation-delay: 0s !important } }
 
 /* Home */
 .home { max-width: 560px; margin: auto; background: #fff; color: #2a0610; overflow: clip }
