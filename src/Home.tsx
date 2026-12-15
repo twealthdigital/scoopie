@@ -10,14 +10,15 @@ import cookies from './assets/banner/cookies.webp'
 
 const BANNER_MS = 3500 // time each flavour stays on the banner
 
+type Slide = { id: string; words: string[]; bg: string[]; fill: string[]; edge: string; img: string; kind: 'cutout' | 'cup' | 'photo'; alt: string; size?: { h: number; t: number; r: number } }
+
 // bg = tile gradient, fill = letter gradient, edge = the 3D edge colour of the letters
-const slides = [
+const slides: Slide[] = [
   { id: 'choco', words: ['CHOCO', 'SWIRL'], bg: ['#ffe3ec', '#ffc2d4'], fill: ['#c4124a', '#8a0529'], edge: '#4a0418', img: cone, kind: 'cutout', alt: 'Chocolate swirl ice cream cone' },
   { id: 'berry', words: ['BERRY', 'BLAST'], bg: ['#ffe9d6', '#ffc9a6'], fill: ['#a3123b', '#5e0720'], edge: '#2f0210', img: berry, kind: 'cup', alt: 'Scoopie cup with berry and cookie swirls' },
-  { id: 'pista', words: ['PISTA', 'CRUSH'], bg: ['#eaf7d8', '#c9e8a4'], fill: ['#6a9a1f', '#38600e'], edge: '#1d3306', img: pistachio, kind: 'photo', alt: 'Pistachio ice cream with pistachio sauce' },
-  { id: 'cookie', words: ['COOKIE', 'CREAM'], bg: ['#f1f1f3', '#d6d6dc'], fill: ['#3a3a3f', '#0b0b0d'], edge: '#000000', img: cookies, kind: 'photo', alt: 'Cookies and cream ice cream with chocolate sauce' },
+  { id: 'pista', words: ['PISTA', 'CRUSH'], bg: ['#eaf7d8', '#c9e8a4'], fill: ['#6a9a1f', '#38600e'], edge: '#1d3306', img: pistachio, kind: 'photo', size: { h: 335, t: -100, r: 24 }, alt: 'Pistachio ice cream with pistachio sauce' },
+  { id: 'cookie', words: ['COOKIE', 'CREAM'], bg: ['#f1f1f3', '#d6d6dc'], fill: ['#3a3a3f', '#0b0b0d'], edge: '#000000', img: cookies, kind: 'photo', size: { h: 335, t: -82, r: 24 }, alt: 'Cookies and cream ice cream with chocolate sauce' },
 ]
-type Slide = (typeof slides)[number]
 
 function Title({ sl }: { sl: Slide }) {
   const fill = `fill-${sl.id}`, words = `words-${sl.id}`
@@ -90,7 +91,8 @@ export default function Home() {
           {slides.map((sl, i) => (
             <div key={sl.id} className={`slide ${state(i)}`} aria-hidden={i !== now}>
               <Title sl={sl} />
-              <div className={sl.kind === 'cutout' ? 'pick-cone' : sl.kind === 'cup' ? 'pick-cup' : 'pick-photo'}>
+              <div className={sl.kind === 'cutout' ? 'pick-cone' : sl.kind === 'cup' ? 'pick-cup' : 'pick-photo'}
+                style={sl.size ? { '--h': `${sl.size.h}px`, '--t': `${sl.size.t}px`, '--r': `${sl.size.r}px` } as React.CSSProperties : undefined}>
                 <img src={sl.img} alt={sl.alt} />
               </div>
             </div>

@@ -103,10 +103,11 @@ body { overflow-x: clip }
 .slide .pick-title { animation-fill-mode: both }
 /* The berry cup pokes above the tile like the cone, and is cropped at the bottom */
 .pick-cup { position: absolute; right: 0; top: -64px; bottom: 0; width: 280px; clip-path: inset(0 -60px 0 -60px) }
-.pick-cup img { position: absolute; right: 2px; bottom: -30px; height: 262px; width: auto }
+.pick-cup img { position: absolute; right: -26px; top: 6px; height: 292px; width: auto }
 /* White-backed photos are blended into the tile colour; the box clips them to the tile */
-.pick-photo { position: absolute; inset: 0; overflow: hidden; border-radius: 24px }
-.pick-photo img { position: absolute; right: -6px; bottom: -24px; height: 245px; width: auto; mix-blend-mode: multiply }
+/* Taller than the tile so the scoops burst out of the top; only the bottom is cropped (overflow, not clip-path, keeps the blend working) */
+.pick-photo { position: absolute; left: -90px; right: -90px; top: -200px; bottom: 0; overflow: hidden }
+.pick-photo img { position: absolute; right: var(--r); top: calc(var(--t) + 200px); height: var(--h); width: auto; mix-blend-mode: multiply }
 .slide.off .pick-photo img { mix-blend-mode: multiply }
 @keyframes rise { from { opacity: 0; transform: translateY(75%) scale(.9) } 55% { opacity: 1 } to { opacity: 1; transform: none } }
 @keyframes sink { to { opacity: 0; transform: translateY(18%) scale(.95) } }
