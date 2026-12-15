@@ -13,6 +13,7 @@ import circleNeapolitan from './assets/saved-home-images/neapolitan.webp'
 import splash from './assets/banner/splash.webp'
 import pistachio from './assets/banner/pistachio-cup.webp'
 import Orbit from './Orbit'
+import NavBar from './NavBar'
 
 const BANNER_MS = 3500 // time each flavour stays on the banner
 
@@ -130,6 +131,7 @@ export default function Home() {
       </ul>
 
       <Orbit />
+      <NavBar />
     </div>
   )
 }

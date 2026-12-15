@@ -189,3 +189,47 @@ body { overflow-x: clip }
 .add svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round }
 .count { position: absolute; top: -8px; right: -4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: #fcd9a1; color: #830429; font-size: .85rem; line-height: 22px; text-align: center }
 @media (prefers-reduced-motion: reduce) { .layer, .layer img { transition-duration: .01s !important } .name, .price { animation-duration: .01s; animation-iteration-count: 1 } }
+
+/* Bottom nav: frosted glass pill. It shrinks to Home + More, and slides to the free side, when the price and Add button reach it.
+   The spring curve gives the shrink its liquid settle; growing back uses a gentle ease-out so it never overshoots the screen edge. */
+.dock { --spring: linear(0, 0.116, 0.36, 0.618, 0.829, 0.973, 1.052, 1.081, 1.08, 1.062, 1.04, 1.021, 1.006, 0.998, 0.994, 0.993, 0.994, 0.996, 0.998, 0.999, 1, 1, 1.001, 1.001, 1);
+  --ease: cubic-bezier(.22, 1, .36, 1); --h: 64px; --cw: 128px; --wine: #90062e;
+  position: fixed; z-index: 20; bottom: calc(12px + env(safe-area-inset-bottom)); left: max(0px, calc(50% - 280px)); width: min(100%, 560px); height: var(--h); pointer-events: none }
+.nav { position: absolute; top: 0; left: 12px; width: calc(100% - 24px); height: var(--h); display: grid; grid-template-columns: repeat(5, 1fr) 0fr; padding: 0 6px; border-radius: 99px; pointer-events: auto;
+  background: linear-gradient(180deg, #ffffffa8, #fff3f770); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: 0 12px 32px #90062e33, 0 2px 6px #2a061014, inset 0 1px 1px #ffffffe6, inset 0 -1px 2px #90062e1a;
+  transition: width .6s var(--ease), left .6s var(--ease), grid-template-columns .6s var(--ease) }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .nav { background: #fffffff2 } }
+/* Thin curved outline that catches the light along the edge */
+.nav::before { content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(140deg, #fffffff2, #90062e2e 45%, #ffffffb3 75%, #90062e1f);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0) }
+
+.nav.compact { grid-template-columns: 1fr 0fr 0fr 0fr 0fr 1fr; width: var(--cw); transition: width .8s var(--spring), left .8s var(--spring), grid-template-columns .8s var(--spring) }
+.nav.compact.right { left: calc(100% - 12px - var(--cw)) }
+.nav.compact.left { left: 12px }
+
+.nav-item { position: relative; min-width: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0; border: 0; border-radius: 99px;
+  background: none; color: #2a061080; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: opacity .3s .22s, scale .45s .22s var(--ease), color .3s }
+.nav-item svg { position: relative; z-index: 1; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: scale .2s var(--ease) }
+.nav-item.shop svg { width: 28px; height: 28px }
+.nav-item:active svg { scale: .86 }
+.nav-item:focus-visible { outline: 2px solid #fca52e; outline-offset: -4px }
+
+/* Active: wine outline, a soft wine glow behind the icon, and a small wine dot centred below it */
+.nav-item.active { color: var(--wine) }
+.nav-item.active svg { stroke-width: 2 }
+.nav-glow { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; border-radius: 50%; pointer-events: none; opacity: 0; translate: -50% calc(-50% - 4.5px); scale: .4;
+  background: radial-gradient(circle, #90062e57, #90062e00 70%); filter: blur(5px); transition: opacity .35s, scale .5s var(--ease) }
+.nav-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--wine); box-shadow: 0 0 6px #90062e99; scale: 0; opacity: 0; transition: scale .4s var(--spring), opacity .25s }
+.nav-item.active .nav-glow { opacity: 1; scale: 1 }
+.nav-item.active .nav-dot { scale: 1; opacity: 1 }
+
+/* More: only there when the nav is small. Its dots sit level with the other icons. */
+.nav-item.more { padding-bottom: 9px }
+.nav-item.more svg { fill: currentColor; stroke: none }
+.nav:not(.compact) .nav-item.more { opacity: 0; scale: .5; pointer-events: none; transition: opacity .15s, scale .15s }
+.nav.compact .nav-item:not(.home):not(.more) { opacity: 0; scale: .5; pointer-events: none; transition: opacity .15s, scale .15s }
+
+@media (prefers-reduced-motion: reduce) { .nav, .nav-item, .nav-item svg, .nav-glow, .nav-dot { transition-duration: .01s !important; transition-delay: 0s !important } }
