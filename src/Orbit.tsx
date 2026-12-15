@@ -16,7 +16,8 @@ const scoops = [
 ]
 
 const N = scoops.length
-const RING_STEP = 15 // degrees between flavours on the outer ring
+const RING_STEP = 22 // degrees between flavours on the outer ring: the 2nd one up or down sits near the top / bottom edge
+const BEAD_REACH = 5 // how many places past the front flavour a bead keeps travelling, far outside the section
 const BIG_STEP = 34 // degrees the big picture sweeps through when it changes
 const grad = (bg: string[]) => `linear-gradient(160deg, ${bg[0]}, ${bg[1]})`
 
@@ -67,15 +68,26 @@ export default function Orbit() {
 
         </div>
 
-        {/* The beads fade to nothing as they travel up under the name */}
+        {/* The beads keep travelling along the ring and leave through the bottom (or top) edge of the section, so they come out of it instead of just changing in place.
+            Each flavour is drawn at every ring position from -5 to 5, so one is always waiting just outside the edge to slide in. */}
         <div className="fade"><div className="ring">
-          {scoops.map((s, i) => (
-            <button key={s.id} className={`bead${i === front ? ' front' : ''}`} aria-label={`Show ${s.name}`} aria-current={i === front}
-              onClick={() => pick(i)}
-              style={{ '--a': `${offs[i] * RING_STEP}deg`, background: grad(s.bg), transition: jumped(i) ? 'none' : undefined } as React.CSSProperties}>
-              <img src={s.img} alt="" />
-            </button>
-          ))}
+          {scoops.flatMap((s, i) => {
+            const raw = i - rot
+            const items = []
+            for (let m = Math.ceil((-BEAD_REACH - raw) / N); m <= Math.floor((BEAD_REACH - raw) / N); m++) {
+              const pos = raw + N * m // ring position, 0 = front; moves smoothly as the ring turns
+              const real = Math.abs(pos) <= N / 2 // the on-screen copy people can tap
+              items.push(
+                <button key={`${s.id}:${m}`} className={`bead${pos === 0 ? ' front' : ''}`} aria-label={`Show ${s.name}`} aria-current={pos === 0}
+                  aria-hidden={!real} tabIndex={real ? 0 : -1}
+                  onClick={() => pick(i)}
+                  style={{ '--a': `${pos * RING_STEP}deg`, background: grad(s.bg) } as React.CSSProperties}>
+                  <img src={s.img} alt="" />
+                </button>
+              )
+            }
+            return items
+          })}
         </div></div>
 
         <h3 key={front} className="name" aria-live="polite">{cur.name}</h3>
