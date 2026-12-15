@@ -1,15 +1,12 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import Intro from './Intro'
 import Onboarding from './Onboarding'
 import Home from './Home'
-import cone from './assets/cone.webp'
 
 export default function App() {
   const [intro, setIntro] = useState(true)
   const [home, setHome] = useState(false)
   const [settled, setSettled] = useState(false) // true once the home page has swiped in
-  // Fetch the hero image early so the home page appears complete
-  useEffect(() => { new Image().src = cone }, [])
   const done = useCallback(() => setIntro(false), [])
   const start = useCallback(() => setHome(true), [])
 
