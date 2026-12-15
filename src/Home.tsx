@@ -5,10 +5,24 @@ import cream from './assets/cream.webp'
 import drips from './assets/drips.webp'
 import cone from './assets/saved-home-images/cone.webp'
 import berry from './assets/banner/berry.webp'
+import circlePista from './assets/saved-home-images/pistachio.webp'
+import circleCookies from './assets/saved-home-images/cookies.webp'
+import circleStrawberry from './assets/saved-home-images/strawberry.webp'
+import circleOreo from './assets/saved-home-images/oreo.webp'
+import circleNeapolitan from './assets/saved-home-images/neapolitan.webp'
 import splash from './assets/banner/splash.webp'
 import pistachio from './assets/banner/pistachio-cup.webp'
 
 const BANNER_MS = 3500 // time each flavour stays on the banner
+
+// The round picks under the banner: picture only, no labels
+const circles = [
+  { src: circlePista, tint: '#e8f5d8', alt: 'Pistachio ice cream' },
+  { src: circleCookies, tint: '#eeeeef', alt: 'Cookies and cream ice cream' },
+  { src: circleStrawberry, tint: '#ffe0e8', alt: 'Chocolate strawberry treat' },
+  { src: circleOreo, tint: '#f1e6df', alt: 'Cookie cream treat' },
+  { src: circleNeapolitan, tint: '#ffd9ec', alt: 'Neapolitan treat' },
+]
 
 type Slide = { id: string; words: string[]; bg: string[]; fill: string[]; edge: string; img: string; kind: 'cutout' | 'cup' | 'photo'; alt: string; size?: { h: number; t: number; r: number } }
 
@@ -104,6 +118,14 @@ export default function Home() {
           ))}
         </nav>
       </section>
+
+      <ul className="circles">
+        {circles.map((c, i) => (
+          <li key={c.alt} style={{ background: c.tint, animationDelay: `${0.25 + i * 0.07}s` }}>
+            <img src={c.src} alt={c.alt} />
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
