@@ -149,7 +149,7 @@ body { overflow-x: clip }
 .layer img { position: absolute; left: calc(var(--u) * 445); top: 50%; width: calc(var(--u) * var(--w)); height: auto; translate: -50% -50%; transform: rotate(calc(var(--a) * -1));
   transition: transform .7s cubic-bezier(.3,.8,.25,1); filter: drop-shadow(0 14px 14px #90062e33) }
 /* Small flavours riding the outer ring: turn to the angle, push out along the ring, turn back upright */
-.bead { position: absolute; z-index: 2; left: calc(var(--u) * -32); top: calc(var(--u) * -32); width: calc(var(--u) * 64); aspect-ratio: 1; padding: 0; overflow: hidden; border-radius: 50%;
+.bead { position: absolute; z-index: 1; left: calc(var(--u) * -32); top: calc(var(--u) * -32); width: calc(var(--u) * 64); aspect-ratio: 1; padding: 0; overflow: hidden; border-radius: 50%;
   border: 3px solid #fff; cursor: pointer; box-shadow: 0 6px 14px #90062e33;
   transform: rotate(var(--a)) translateX(calc(var(--u) * 320)) rotate(calc(var(--a) * -1)) scale(.88);
   transition: transform .7s cubic-bezier(.3,.8,.25,1), border-color .4s, opacity .4s }
