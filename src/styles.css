@@ -121,7 +121,8 @@ body { overflow-x: clip }
 @media (prefers-reduced-motion: reduce) { .slide * { animation-duration: .01s !important; animation-delay: 0s !important } }
 
 /* Round flavour picks under the banner */
-.circles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 6px 12px 28px; padding: 0; list-style: none }
+.section-title { margin: 14px 16px 0; font: 400 1.9rem/1.1 'Bagel Fat One', 'Baloo 2', sans-serif; color: #830429; letter-spacing: .01em; text-shadow: 0 3px 0 #fcd9a1 }
+.circles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 12px 12px 28px; padding: 0; list-style: none }
 .circles li { aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 3px solid #fff; box-shadow: 0 6px 16px #90062e24; animation: circle-pop .55s cubic-bezier(.2,.9,.3,1.3) both }
 .circles img { display: block; width: 100%; height: 100%; object-fit: cover }
 @keyframes circle-pop { from { opacity: 0; transform: translateY(24px) scale(.6) } }

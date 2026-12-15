@@ -119,6 +119,7 @@ export default function Home() {
         </nav>
       </section>
 
+      <h2 className="section-title">Flavours</h2>
       <ul className="circles">
         {circles.map((c, i) => (
           <li key={c.alt} style={{ background: c.tint, animationDelay: `${0.25 + i * 0.07}s` }}>
