@@ -8,11 +8,11 @@ import strawberry from './assets/saved-home-images/strawberry.webp'
 // All pictures here have no background, so they can be shown big and burst out of the circle like the hero banner.
 // w = width of the big picture (in design units, 390 = phone width), price is a placeholder: change it here.
 const scoops = [
-  { id: 'pista', name: 'Pista Crush', line: 'Roasted pistachio cream with a ribbon of berry.', price: 3500, bg: ['#eaf7d8', '#c9e8a4'], img: pistaCup, w: 270, alt: 'Scoopie cup of pistachio ice cream with berry sauce' },
-  { id: 'splash', name: 'Cookie Splash', line: 'Cookies and cream under a chocolate splash.', price: 3800, bg: ['#ead6dc', '#c79aa8'], img: splashCup, w: 270, alt: 'Scoopie cup of cookies and cream with chocolate splash' },
-  { id: 'berry', name: 'Berry Blast', line: 'Berry and cookie swirls in a creamy cup.', price: 3200, bg: ['#ffe9d6', '#ffc9a6'], img: berryCup, w: 270, alt: 'Scoopie cup with berry and cookie swirls' },
-  { id: 'choco', name: 'Choco Swirl', line: 'Thick chocolate soft serve in a crisp cone.', price: 2800, bg: ['#ffe3ec', '#ffc2d4'], img: cone, w: 190, alt: 'Chocolate swirl ice cream cone' },
-  { id: 'straw', name: 'Choco Berry', line: 'Dark chocolate cream with a fresh strawberry on top.', price: 3000, bg: ['#ffe0e8', '#ffb8c8'], img: strawberry, w: 240, alt: 'Chocolate strawberry treat' },
+  { id: 'pista', name: 'Pista Crush', price: 3500, bg: ['#eaf7d8', '#c9e8a4'], img: pistaCup, w: 340, alt: 'Scoopie cup of pistachio ice cream with berry sauce' },
+  { id: 'splash', name: 'Cookie Splash', price: 3800, bg: ['#ead6dc', '#c79aa8'], img: splashCup, w: 340, alt: 'Scoopie cup of cookies and cream with chocolate splash' },
+  { id: 'berry', name: 'Berry Blast', price: 3200, bg: ['#ffe9d6', '#ffc9a6'], img: berryCup, w: 340, alt: 'Scoopie cup with berry and cookie swirls' },
+  { id: 'choco', name: 'Choco Swirl', price: 2800, bg: ['#ffe3ec', '#ffc2d4'], img: cone, w: 300, alt: 'Chocolate swirl ice cream cone' },
+  { id: 'straw', name: 'Choco Berry', price: 3000, bg: ['#ffe0e8', '#ffb8c8'], img: strawberry, w: 300, alt: 'Chocolate strawberry treat' },
 ]
 
 const N = scoops.length
@@ -63,21 +63,20 @@ export default function Orbit() {
             </div>
           ))}
 
+        </div>
+
+        {/* The beads fade to nothing as they travel up under the name */}
+        <div className="fade"><div className="center">
           {scoops.map((s, i) => (
             <button key={s.id} className={`bead${i === front ? ' front' : ''}`} aria-label={`Show ${s.name}`} aria-current={i === front}
               onClick={() => pick(i)}
-              style={{ '--a': `${offs[i] * RING_STEP}deg`, '--o': Math.abs(offs[i]) === 2 ? 0.7 : 1, background: grad(s.bg), transition: jumped(i) ? 'none' : undefined } as React.CSSProperties}>
+              style={{ '--a': `${offs[i] * RING_STEP}deg`, background: grad(s.bg), transition: jumped(i) ? 'none' : undefined } as React.CSSProperties}>
               <img src={s.img} alt="" />
             </button>
           ))}
-        </div>
+        </div></div>
 
-        <div className="note" aria-live="polite">
-          <div key={front} className="note-in">
-            <h3>{cur.name}</h3>
-            <p>{cur.line}</p>
-          </div>
-        </div>
+        <h3 key={front} className="name" aria-live="polite">{cur.name}</h3>
 
         <div className="buy">
           <div key={front} className="price"><small>₦</small>{cur.price.toLocaleString('en-US')}</div>
