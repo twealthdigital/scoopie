@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import cone from './assets/saved-home-images/cone.webp'
-import berryCup from './assets/banner/berry.webp'
+import berryCup from './assets/banner/berry-cup.webp'
 import splashCup from './assets/banner/splash.webp'
 import pistaCup from './assets/banner/pistachio-cup.webp'
 import strawberry from './assets/saved-home-images/strawberry.webp'
@@ -10,7 +10,7 @@ import strawberry from './assets/saved-home-images/strawberry.webp'
 const scoops = [
   { id: 'pista', name: 'Pista Crush', price: 3500, bg: ['#eaf7d8', '#c9e8a4'], img: pistaCup, w: 340, alt: 'Scoopie cup of pistachio ice cream with berry sauce' },
   { id: 'splash', name: 'Cookie Splash', price: 3800, bg: ['#ead6dc', '#c79aa8'], img: splashCup, w: 340, alt: 'Scoopie cup of cookies and cream with chocolate splash' },
-  { id: 'berry', name: 'Berry Blast', price: 3200, bg: ['#ffe9d6', '#ffc9a6'], img: berryCup, w: 340, alt: 'Scoopie cup with berry and cookie swirls' },
+  { id: 'berry', name: 'Berry Blast', price: 3200, bg: ['#ffe9d6', '#ffc9a6'], img: berryCup, w: 340, alt: 'Scoopie cup of vanilla ice cream with berry sauce and cookie pieces' },
   { id: 'choco', name: 'Choco Swirl', price: 2800, bg: ['#ffe3ec', '#ffc2d4'], img: cone, w: 280, alt: 'Chocolate swirl ice cream cone' },
   { id: 'straw', name: 'Choco Berry', price: 3000, bg: ['#ffe0e8', '#ffb8c8'], img: strawberry, w: 300, alt: 'Chocolate strawberry treat' },
 ]
