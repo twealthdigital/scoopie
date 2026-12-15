@@ -27,22 +27,20 @@ export default function Home() {
 
       <section className="picks" aria-label="Featured flavours">
         <article className="pick big">
-          <img src={cone} alt="Chocolate swirl ice cream cone" />
-        </article>
-        <div className="pick-copy">
-          <svg viewBox="0 0 165 270" preserveAspectRatio="none" role="img" aria-label="Choco Swirl">
-            <g fontFamily="Anton, Impact, sans-serif" fontSize="146">
+          <svg className="pick-title" viewBox="0 0 150 200" preserveAspectRatio="none" role="img" aria-label="Choco Swirl">
+            <g fontFamily="Anton, Impact, sans-serif" fontSize="107">
               <g fill="#ffc2d4" transform="translate(3 3)">
-                <text x="0" y="127" textLength="165" lengthAdjust="spacingAndGlyphs">CHOCO</text>
-                <text x="0" y="268" textLength="165" lengthAdjust="spacingAndGlyphs">SWIRL</text>
+                <text x="0" y="93" textLength="150" lengthAdjust="spacingAndGlyphs">CHOCO</text>
+                <text x="0" y="198" textLength="150" lengthAdjust="spacingAndGlyphs">SWIRL</text>
               </g>
               <g fill="#90062e">
-                <text x="0" y="127" textLength="165" lengthAdjust="spacingAndGlyphs">CHOCO</text>
-                <text x="0" y="268" textLength="165" lengthAdjust="spacingAndGlyphs">SWIRL</text>
+                <text x="0" y="93" textLength="150" lengthAdjust="spacingAndGlyphs">CHOCO</text>
+                <text x="0" y="198" textLength="150" lengthAdjust="spacingAndGlyphs">SWIRL</text>
               </g>
             </g>
           </svg>
-        </div>
+          <img src={cone} alt="Chocolate swirl ice cream cone" />
+        </article>
       </section>
     </div>
   )

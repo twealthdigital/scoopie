@@ -81,16 +81,8 @@ body { overflow-x: clip }
 .bell { border: 0; flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: #fff0f4; color: #90062e }
 .alerts { position: absolute; top: 100%; right: 12px; padding: 14px 18px; border-radius: 18px; background: #fff; box-shadow: 0 10px 30px #2a061033; font-weight: 800 }
 
-/* Featured picks: big tile with the cone popping out, two boxes beside it */
-.picks { display: grid; grid-template-columns: 1.15fr 1fr; grid-template-rows: 1.3fr 1fr; gap: 12px; height: 270px; margin: 40px 12px 24px }
-.pick { position: relative; border-radius: 24px; background: #fff0f4; box-shadow: 0 8px 20px #90062e1a }
-.pick h2, .pick h3, .pick p { margin: 0 }
-.pick.big { grid-row: 1 / 3; padding: 14px; background: linear-gradient(160deg, #ffe3ec, #ffc2d4) }
-.pick-copy { grid-column: 2; grid-row: 1 / 3 }
-.pick-copy svg { display: block; width: 100%; height: 100%; overflow: visible }
-.pick.big img { position: absolute; right: -14px; bottom: 6px; height: 112%; max-height: 300px; width: auto; filter: drop-shadow(0 10px 12px #4a1a0a40) }
-.pick.tall { background: #f4ece6 }
-.pick.short { background: #ffe9ee }
-.pick:not(.big) { display: flex; flex-direction: column; justify-content: center; padding: 12px 14px }
-.pick:not(.big) h3 { font: 800 20px/1 'Baloo 2', sans-serif; color: #90062e }
-.pick:not(.big) p { margin-top: 4px; font: 500 12px/1.3 'Baloo 2', sans-serif; color: #2a0610 }
+/* Featured banner: full width, title on the left, cone on the right */
+.picks { height: 260px; margin: 40px 12px 24px }
+.pick.big { position: relative; height: 100%; border-radius: 24px; background: linear-gradient(160deg, #ffe3ec, #ffc2d4); box-shadow: 0 8px 20px #90062e1a }
+.pick-title { position: absolute; left: 22px; top: 50%; width: 150px; height: 200px; transform: translateY(-50%); overflow: visible }
+.pick.big img { position: absolute; right: 8px; bottom: 6px; height: 112%; max-height: 300px; width: auto; filter: drop-shadow(0 10px 12px #4a1a0a40) }
