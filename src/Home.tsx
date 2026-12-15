@@ -28,10 +28,19 @@ export default function Home() {
       <section className="picks" aria-label="Featured flavours">
         <article className="pick big">
           <div className="copy">
+            <span className="tag">Fan favourite</span>
             <h2>Choco Swirl</h2>
             <p>Silky chocolate in a crunchy waffle cone</p>
           </div>
           <img src={cone} alt="Chocolate swirl ice cream cone" />
+        </article>
+        <article className="pick tall">
+          <h3>Oreo Cream</h3>
+          <p>Cookie crumbs in cold vanilla</p>
+        </article>
+        <article className="pick short">
+          <h3>Berry Choco</h3>
+          <p>Strawberry meets rich chocolate</p>
         </article>
       </section>
     </div>
