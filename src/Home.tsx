@@ -4,11 +4,58 @@ import scoopie from './assets/scoopie.webp'
 import cream from './assets/cream.webp'
 import drips from './assets/drips.webp'
 import cone from './assets/saved-home-images/cone.webp'
+import berry from './assets/banner/berry.webp'
+import pistachio from './assets/banner/pistachio.webp'
+import cookies from './assets/banner/cookies.webp'
+
+const BANNER_MS = 3500 // time each flavour stays on the banner
+
+// bg = tile gradient, fill = letter gradient, edge = the 3D edge colour of the letters
+const slides = [
+  { id: 'choco', words: ['CHOCO', 'SWIRL'], bg: ['#ffe3ec', '#ffc2d4'], fill: ['#c4124a', '#8a0529'], edge: '#4a0418', img: cone, kind: 'cutout', alt: 'Chocolate swirl ice cream cone' },
+  { id: 'berry', words: ['BERRY', 'BLAST'], bg: ['#ffe9d6', '#ffc9a6'], fill: ['#a3123b', '#5e0720'], edge: '#2f0210', img: berry, kind: 'cup', alt: 'Scoopie cup with berry and cookie swirls' },
+  { id: 'pista', words: ['PISTA', 'CRUSH'], bg: ['#eaf7d8', '#c9e8a4'], fill: ['#6a9a1f', '#38600e'], edge: '#1d3306', img: pistachio, kind: 'photo', alt: 'Pistachio ice cream with pistachio sauce' },
+  { id: 'cookie', words: ['COOKIE', 'CREAM'], bg: ['#f1f1f3', '#d6d6dc'], fill: ['#3a3a3f', '#0b0b0d'], edge: '#000000', img: cookies, kind: 'photo', alt: 'Cookies and cream ice cream with chocolate sauce' },
+]
+type Slide = (typeof slides)[number]
+
+function Title({ sl }: { sl: Slide }) {
+  const fill = `fill-${sl.id}`, words = `words-${sl.id}`
+  return (
+    <svg className="pick-title" viewBox="0 0 140 150" preserveAspectRatio="none" role="img" aria-label={sl.words.join(' ')}>
+      <defs>
+        <linearGradient id={fill} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={sl.fill[0]} />
+          <stop offset="1" stopColor={sl.fill[1]} />
+        </linearGradient>
+        <g id={words} fontFamily="Anton, Impact, sans-serif" fontSize="80">
+          <text x="0" y="69" textLength="140" lengthAdjust="spacingAndGlyphs">{sl.words[0]}</text>
+          <text x="0" y="148" textLength="140" lengthAdjust="spacingAndGlyphs">{sl.words[1]}</text>
+        </g>
+      </defs>
+      {[8, 7, 6, 5, 4, 3, 2, 1].map(i => (
+        <use key={i} href={`#${words}`} x={i} y={i} fill={sl.edge} stroke={sl.edge} strokeWidth="9" strokeLinejoin="round" />
+      ))}
+      <use href={`#${words}`} fill="#fff" stroke="#fff" strokeWidth="9" strokeLinejoin="round" />
+      <use href={`#${words}`} fill={`url(#${fill})`} />
+    </svg>
+  )
+}
 
 export default function Home() {
   const [query, setQuery] = useState('')
   const [alerts, setAlerts] = useState(false)
   const [stuck, setStuck] = useState(false) // topbar turns white once the page scrolls
+
+  const [{ now, prev }, setSlide] = useState({ now: 0, prev: -1 })
+  const go = (i: number) => setSlide(s => (i === s.now ? s : { now: i, prev: s.now }))
+  const state = (i: number) => (i === now ? 'on' : i === prev ? 'off' : '')
+
+  // The timer restarts after every change, so tapping a dot gives that flavour its full time
+  useEffect(() => {
+    const t = setTimeout(() => go((now + 1) % slides.length), BANNER_MS)
+    return () => clearTimeout(t)
+  }, [now])
 
   useEffect(() => {
     const onScroll = () => setStuck(window.scrollY > 8)
@@ -34,28 +81,26 @@ export default function Home() {
       </header>
 
       <section className="picks" aria-label="Featured flavours">
-        <article className="pick big">
-          <svg className="pick-title" viewBox="0 0 140 150" preserveAspectRatio="none" role="img" aria-label="Choco Swirl">
-            <defs>
-              <linearGradient id="choco-fill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#c4124a" />
-                <stop offset="1" stopColor="#8a0529" />
-              </linearGradient>
-              <g id="choco-words" fontFamily="Anton, Impact, sans-serif" fontSize="80">
-                <text x="0" y="69" textLength="140" lengthAdjust="spacingAndGlyphs">CHOCO</text>
-                <text x="0" y="148" textLength="140" lengthAdjust="spacingAndGlyphs">SWIRL</text>
-              </g>
-            </defs>
-            {[8, 7, 6, 5, 4, 3, 2, 1].map(i => (
-              <use key={i} href="#choco-words" x={i} y={i} fill="#4a0418" stroke="#4a0418" strokeWidth="9" strokeLinejoin="round" />
+        <div className="pick big">
+          <div className="bgs">
+            {slides.map((sl, i) => (
+              <div key={sl.id} className={`bg ${state(i)}`} style={{ background: `linear-gradient(160deg, ${sl.bg[0]}, ${sl.bg[1]})` }} />
             ))}
-            <use href="#choco-words" fill="#fff" stroke="#fff" strokeWidth="9" strokeLinejoin="round" />
-            <use href="#choco-words" fill="url(#choco-fill)" />
-          </svg>
-          <div className="pick-cone">
-            <img src={cone} alt="Chocolate swirl ice cream cone" />
           </div>
-        </article>
+          {slides.map((sl, i) => (
+            <div key={sl.id} className={`slide ${state(i)}`} aria-hidden={i !== now}>
+              <Title sl={sl} />
+              <div className={sl.kind === 'cutout' ? 'pick-cone' : sl.kind === 'cup' ? 'pick-cup' : 'pick-photo'}>
+                <img src={sl.img} alt={sl.alt} />
+              </div>
+            </div>
+          ))}
+        </div>
+        <nav className="dots" aria-label="Featured flavours">
+          {slides.map((sl, i) => (
+            <button key={sl.id} aria-label={`Show ${sl.words.join(' ')}`} aria-current={i === now} onClick={() => go(i)} />
+          ))}
+        </nav>
       </section>
     </div>
   )

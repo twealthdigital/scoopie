@@ -83,8 +83,38 @@ body { overflow-x: clip }
 .alerts { position: absolute; top: 100%; right: 12px; padding: 14px 18px; border-radius: 18px; background: #fff; box-shadow: 0 10px 30px #2a061033; font-weight: 800 }
 
 /* Featured banner: full width, title on the left, cone on the right */
-.picks { height: 185px; margin: 28px 12px 24px }
-.pick.big { position: relative; height: 100%; border-radius: 24px; background: linear-gradient(160deg, #ffe3ec, #ffc2d4); box-shadow: 0 8px 20px #90062e1a }
+.picks { margin: 28px 12px 24px }
+.pick.big { position: relative; height: 185px; border-radius: 24px; background: linear-gradient(160deg, #ffe3ec, #ffc2d4); box-shadow: 0 8px 20px #90062e1a }
 .pick-title { position: absolute; z-index: 1; left: 22px; top: 50%; width: 124px; height: 150px; transform: translateY(-50%) rotate(-4deg); overflow: visible }
 .pick-cone { position: absolute; right: 0; top: -86px; bottom: 0; width: 300px; clip-path: inset(0 -60px 0 -60px) }
 .pick-cone img { position: absolute; right: -10px; top: 34px; height: 430px; width: auto }
+
+/* Banner carousel: each flavour rises from below; the words slide out left as the next ones arrive */
+.bgs { position: absolute; inset: 0; z-index: 0 }
+.bg { position: absolute; inset: 0; border-radius: 24px; opacity: 0 }
+.bg.off { opacity: 1; z-index: 1 }
+.bg.on { opacity: 1; z-index: 2; transition: opacity .6s ease-in-out }
+.slide { position: absolute; inset: 0; pointer-events: none }
+.slide:not(.on):not(.off) { visibility: hidden }
+.slide.on .pick-title { animation: words-in .65s .15s cubic-bezier(.2,.8,.2,1) both }
+.slide.off .pick-title { animation: words-out .4s ease-in both }
+.slide.on img { animation: rise .85s .1s cubic-bezier(.2,.9,.3,1.15) both }
+.slide.off img { animation: sink .4s ease-in both }
+.slide .pick-title { animation-fill-mode: both }
+/* The berry cup pokes above the tile like the cone, and is cropped at the bottom */
+.pick-cup { position: absolute; right: 0; top: -64px; bottom: 0; width: 280px; clip-path: inset(0 -60px 0 -60px) }
+.pick-cup img { position: absolute; right: 2px; bottom: -30px; height: 262px; width: auto }
+/* White-backed photos are blended into the tile colour; the box clips them to the tile */
+.pick-photo { position: absolute; inset: 0; overflow: hidden; border-radius: 24px }
+.pick-photo img { position: absolute; right: -6px; bottom: -24px; height: 245px; width: auto; mix-blend-mode: multiply }
+.slide.off .pick-photo img { mix-blend-mode: multiply }
+@keyframes rise { from { opacity: 0; transform: translateY(75%) scale(.9) } 55% { opacity: 1 } to { opacity: 1; transform: none } }
+@keyframes sink { to { opacity: 0; transform: translateY(18%) scale(.95) } }
+@keyframes words-in { from { opacity: 0; transform: translate(70px, -50%) rotate(-4deg) } to { opacity: 1; transform: translateY(-50%) rotate(-4deg) } }
+@keyframes words-out { to { opacity: 0; transform: translate(-80px, -50%) rotate(-4deg) } }
+.dots { display: flex; justify-content: flex-end; gap: 6px; margin: 10px 4px 0 }
+.dots button { width: auto; height: 20px; padding: 0 2px; border: 0; background: none; cursor: pointer }
+.dots button::before { content: ""; display: block; width: 8px; height: 8px; margin-top: 6px; border-radius: 99px; background: #90062e40; transition: width .4s, background .4s }
+.dots button[aria-current="true"]::before { width: 24px; background: #90062e }
+.dots button:focus-visible { outline: 2px solid #fca52e; border-radius: 99px }
+@media (prefers-reduced-motion: reduce) { .slide * { animation-duration: .01s !important; animation-delay: 0s !important } }
