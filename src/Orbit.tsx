@@ -27,24 +27,64 @@ const offset = (i: number, rot: number) => {
   return d > N / 2 ? d - N : d
 }
 
-export default function Orbit() {
-  const [rot, setRot] = useState(0) // grows or shrinks forever; the flavour in front is rot mod 5
-  const [bag, setBag] = useState<Record<string, number>>({})
-  const front = ((rot % N) + N) % N
-  const cur = scoops[front]
-  const offs = scoops.map((_, i) => offset(i, rot))
+const mod = (a: number) => ((a % N) + N) % N
+const smooth = (t: number) => t * t * (3 - 2 * t)
 
-  // A flavour that wraps from one end of the ring to the other must jump, not spin back through the others
+export default function Orbit() {
+  // rot is a smooth, ever-changing number: the ring drifts down a little every frame, so a flavour is in front when rot is close to a whole number.
+  // rotInt (the nearest whole number) decides which flavour is active, and so when the big picture swaps.
+  const [rot, setRot] = useState(0)
+  const [bag, setBag] = useState<Record<string, number>>({})
+  const rotInt = Math.round(rot)
+  const front = mod(rotInt)
+  const cur = scoops[front]
+  const offs = scoops.map((_, i) => offset(i, rotInt))
+
+  // A flavour that wraps from one end of the big picture's turn to the other must jump, not spin back through the others
   const last = useRef<number[] | null>(null)
   useEffect(() => { last.current = offs })
   const jumped = (i: number) => !!last.current && Math.abs(offs[i] - last.current[i]) > 2
 
-  // Rotate the ring so flavour i comes to the front, by the shortest way round
-  const pick = (i: number) => setRot(r => r + offset(i, r))
+  const root = useRef<HTMLElement>(null)
+  const rotRef = useRef(0)
+  const goto = useRef<number | null>(null) // set when someone taps a circle: glide there, then rest a while before drifting on
+  const pauseUntil = useRef(0)
+  const visible = useRef(true)
+
+  useEffect(() => {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const io = new IntersectionObserver(([e]) => { visible.current = e.isIntersecting })
+    if (root.current) io.observe(root.current)
+    let raf = 0
+    let prev = performance.now()
+    const tick = (now: number) => {
+      const dt = Math.min(now - prev, 64)
+      prev = now
+      if (visible.current) {
+        let r = rotRef.current
+        if (goto.current !== null) {
+          const d = goto.current - r
+          r += d * Math.min(1, dt / 140)
+          if (Math.abs(d) < 0.004) { r = goto.current; goto.current = null; pauseUntil.current = now + 4500 }
+        } else if (!still && now > pauseUntil.current) {
+          // Always moving down, a little slower while a circle is at the front so it can be seen
+          const k = Math.sin(Math.PI * r)
+          r -= dt * (0.0001 + 0.00045 * k * k)
+        }
+        if (r !== rotRef.current) { rotRef.current = r; setRot(r) }
+      }
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => { cancelAnimationFrame(raf); io.disconnect() }
+  }, [])
+
+  // Tapping a circle glides the ring until that flavour is at the front (the nearest way round)
+  const pick = (i: number) => { goto.current = i + N * Math.round((rotRef.current - i) / N) }
   const add = () => setBag(b => ({ ...b, [cur.id]: (b[cur.id] || 0) + 1 }))
 
   return (
-    <section className="orbit" aria-label="Pick a flavour">
+    <section className="orbit" aria-label="Pick a flavour" ref={root}>
       <div className="stage">
         <div className="ring" aria-hidden="true">
           <div className="band" />
@@ -75,13 +115,15 @@ export default function Orbit() {
             const raw = i - rot
             const items = []
             for (let m = Math.ceil((-BEAD_REACH - raw) / N); m <= Math.floor((BEAD_REACH - raw) / N); m++) {
-              const pos = raw + N * m // ring position, 0 = front; moves smoothly as the ring turns
-              const real = Math.abs(pos) <= N / 2 // the on-screen copy people can tap
+              const pos = raw + N * m // ring position, 0 = front; changes smoothly every frame
+              const near = Math.abs(pos)
+              const real = near < N / 2 // the on-screen copy people can tap
               items.push(
-                <button key={`${s.id}:${m}`} className={`bead${pos === 0 ? ' front' : ''}`} aria-label={`Show ${s.name}`} aria-current={pos === 0}
+                <button key={`${s.id}:${m}`} className={`bead${near < 0.5 ? ' front' : ''}`} aria-label={`Show ${s.name}`} aria-current={near < 0.5}
                   aria-hidden={!real} tabIndex={real ? 0 : -1}
                   onClick={() => pick(i)}
-                  style={{ '--a': `${pos * RING_STEP}deg`, background: grad(s.bg) } as React.CSSProperties}>
+                  // the circle grows as it reaches the front, and shrinks again as it leaves
+                  style={{ '--a': `${pos * RING_STEP}deg`, '--s': 0.88 + 0.36 * smooth(Math.max(0, 1 - near)), background: grad(s.bg) } as React.CSSProperties}>
                   <img src={s.img} alt="" />
                 </button>
               )
