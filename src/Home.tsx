@@ -4,8 +4,6 @@ import scoopie from './assets/scoopie.webp'
 import cream from './assets/cream.webp'
 import drips from './assets/drips.webp'
 import cone from './assets/saved-home-images/cone.webp'
-import oreo from './assets/saved-home-images/oreo.webp'
-import strawberry from './assets/saved-home-images/strawberry.webp'
 
 export default function Home() {
   const [query, setQuery] = useState('')
@@ -30,19 +28,10 @@ export default function Home() {
       <section className="picks" aria-label="Featured flavours">
         <article className="pick big">
           <div className="copy">
-            <span className="tag">Fan favourite</span>
             <h2>Choco Swirl</h2>
             <p>Silky chocolate in a crunchy waffle cone</p>
           </div>
           <img src={cone} alt="Chocolate swirl ice cream cone" />
-        </article>
-        <article className="pick tall">
-          <img src={oreo} alt="Oreo cream ice cream" />
-          <h3>Oreo Cream</h3>
-        </article>
-        <article className="pick short">
-          <img src={strawberry} alt="Strawberry choco ice cream" />
-          <h3>Berry Choco</h3>
         </article>
       </section>
     </div>
