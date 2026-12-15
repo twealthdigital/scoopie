@@ -5,6 +5,17 @@ import shadow from './assets/shadow.webp'
 import scoopie from './assets/scoopie.webp'
 import cream from './assets/cream.webp'
 import drips from './assets/drips.webp'
+import pistachio from './assets/flavours/pistachio.webp'
+import cookies from './assets/flavours/cookies.webp'
+import vanilla from './assets/flavours/vanilla.webp'
+import strawberry from './assets/flavours/strawberry.webp'
+import oreo from './assets/flavours/oreo.webp'
+import neapolitan from './assets/flavours/neapolitan.webp'
+
+const flavours = [
+  ['Pistachio', pistachio], ['Cookies', cookies], ['Vanilla', vanilla],
+  ['Strawberry', strawberry], ['Oreo', oreo], ['Neapolitan', neapolitan],
+]
 
 // Chocolate drops that fly outward from behind the cone: angle, distance, size
 const drops = Array.from({ length: 14 }, (_, i) => ({
@@ -29,6 +40,11 @@ export default function Home() {
       </header>
 
       <section className="hero">
+        <ul className="flavours" aria-label="Our flavours">
+          {flavours.map(([name, src]) => (
+            <li key={name}><img src={src} alt="" /><span>{name}</span></li>
+          ))}
+        </ul>
         <h1>Make a<br />mess.</h1>
         <div className="boom" key={burst}>
           <i className="ring" />
