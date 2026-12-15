@@ -17,6 +17,7 @@ const scoops = [
 
 const N = scoops.length
 const RING_STEP = 22 // degrees between flavours on the outer ring: the 2nd one up or down sits near the top / bottom edge
+const STEP_MS = 1700 // time for the ring to move on by one flavour
 const BEAD_REACH = 5 // how many places past the front flavour a bead keeps travelling, far outside the section
 const BIG_STEP = 34 // degrees the big picture sweeps through when it changes
 const grad = (bg: string[]) => `linear-gradient(160deg, ${bg[0]}, ${bg[1]})`
@@ -65,11 +66,10 @@ export default function Orbit() {
         if (goto.current !== null) {
           const d = goto.current - r
           r += d * Math.min(1, dt / 140)
-          if (Math.abs(d) < 0.004) { r = goto.current; goto.current = null; pauseUntil.current = now + 4500 }
+          if (Math.abs(d) < 0.004) { r = goto.current; goto.current = null; pauseUntil.current = now + 2500 }
         } else if (!still && now > pauseUntil.current) {
-          // Always moving down, a little slower while a circle is at the front so it can be seen
-          const k = Math.sin(Math.PI * r)
-          r -= dt * (0.0001 + 0.00045 * k * k)
+          // Always moving down at the same steady speed: one flavour to the next with no stop, one place every STEP_MS
+          r -= dt / STEP_MS
         }
         if (r !== rotRef.current) { rotRef.current = r; setRot(r) }
       }
