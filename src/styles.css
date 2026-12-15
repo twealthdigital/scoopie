@@ -222,7 +222,7 @@ body { overflow-x: clip }
 
 /* More: only there when the nav is small. It does nothing yet. */
 .nav:not(.compact) .nav-item.more { opacity: 0; scale: .5; pointer-events: none; transition: opacity .15s, scale .15s }
-.nav.compact .nav-item:not(.home):not(.more) { opacity: 0; scale: .5; pointer-events: none; transition: opacity .15s, scale .15s }
+.nav.compact .nav-item:not(.active):not(.more) { opacity: 0; scale: .5; pointer-events: none; transition: opacity .15s, scale .15s }
 
 @media (prefers-reduced-motion: reduce) { .nav, .nav-pill, .nav-item, .nav-item svg, .nav-label { transition-duration: .01s !important; transition-delay: 0s !important } }
 
@@ -237,7 +237,7 @@ body { overflow-x: clip }
 .nav-glass { transition: opacity .25s }
 .nav.open .nav-glass { opacity: 0 }
 .nav.open .nav-pill { opacity: 0 }
-.nav.open .nav-item.home { opacity: 0; pointer-events: none; transition: opacity .15s }
+.nav.open .nav-item:not(.more) { opacity: 0; pointer-events: none; transition: opacity .15s }
 .sheet, .more-glass { position: absolute; border-radius: 30px; opacity: 0; pointer-events: none;
   background: rgba(255, 255, 255, .62); -webkit-backdrop-filter: blur(24px) saturate(110%); backdrop-filter: blur(24px) saturate(110%);
   border: 1px solid rgba(255, 255, 255, .8);

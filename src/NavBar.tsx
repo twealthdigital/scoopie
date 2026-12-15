@@ -39,6 +39,8 @@ export default function NavBar() {
   const [open, setOpen] = useState(false) // the More panel
   const [lw, setLw] = useState<Record<Tab, number>>(guess)
   const dock = useRef<HTMLDivElement>(null)
+  const lock = useRef(0) // while a tap-driven scroll is under way, scrolling must not change the active tab
+  const recheck = useRef<() => void>(() => {})
   const labels = useRef<Partial<Record<Tab, HTMLSpanElement | null>>>({})
 
   // Measure each name so the wine pill fits it exactly, again once the font has loaded
@@ -66,12 +68,21 @@ export default function NavBar() {
       const overlaps = b.bottom > d.top - 14 && b.top < d.bottom + 14
       setCompact(overlaps)
       if (overlaps) setSide(b.left - s.left + b.width / 2 < s.width / 2 ? 'right' : 'left')
+
+      // Scrolling between the top of the page and the Flavours section switches between those two tabs (other tabs stay as chosen)
+      const head = document.querySelector('.home .section-title')
+      if (head && performance.now() > lock.current) {
+        const reached = head.getBoundingClientRect().top < window.innerHeight * 0.45
+        setTab(t => (t === 'home' || t === 'flavours' ? (reached ? 'flavours' : 'home') : t))
+      }
     }
     const queue = () => { if (!raf) raf = requestAnimationFrame(check) }
+    recheck.current = queue
     check()
     window.addEventListener('scroll', queue, { passive: true })
+    window.addEventListener('scrollend', queue)
     window.addEventListener('resize', queue)
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', queue); window.removeEventListener('resize', queue) }
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', queue); window.removeEventListener('scrollend', queue); window.removeEventListener('resize', queue) }
   }, [])
 
   // The panel only exists beside the small bar: close it when the bar grows back, on Escape, or on a tap outside
@@ -86,24 +97,31 @@ export default function NavBar() {
   }, [open])
 
   const press = (id: Tab) => {
-    if (id === 'home' && tab === 'home') window.scrollTo({ top: 0, behavior: 'smooth' })
     setTab(id)
     setOpen(false)
+    if (id !== 'home' && id !== 'flavours') return
+    // Home goes back to the top; Flavours brings its section up under the top bar (the page stops where it can)
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const head = document.querySelector('.home .section-title')
+    const bar = document.querySelector('.home .topbar')
+    const top = id === 'home' || !head ? 0 : Math.max(0, window.scrollY + head.getBoundingClientRect().top - (bar ? bar.getBoundingClientRect().bottom : 0) - 14)
+    lock.current = performance.now() + 1100
+    window.scrollTo({ top, behavior: still ? 'auto' : 'smooth' })
+    window.setTimeout(() => recheck.current(), 1200)
   }
 
   const wide = (id: Tab) => ICON + GAP + lw[id] + SIDE * 2 // width of a tab that shows its name
   const col = (id: Tab) => (tab === id ? wide(id) : ITEM)
-  const cols = compact ? [col('home'), 0, 0, 0, 0, ITEM] : [...tabs.map(t => col(t.id)), 0]
+  const cols = compact ? [...tabs.map(t => (tab === t.id ? wide(t.id) : 0)), ITEM] : [...tabs.map(t => col(t.id)), 0]
   const total = cols.reduce((a, b) => a + b, 0) + PAD * 2
   const idx = tabs.findIndex(t => t.id === tab)
-  const pillLeft = PAD + (compact ? 0 : cols.slice(0, idx).reduce((a, b) => a + b, 0))
-  const pillOff = compact && tab !== 'home'
+  const pillLeft = PAD + cols.slice(0, idx).reduce((a, b) => a + b, 0)
   const left = !compact ? `calc(50% - ${total / 2}px)` : side === 'right' ? `calc(100% - ${EDGE + total}px)` : `${EDGE}px`
 
   // The Home part of the bar is the panel's starting shape: it grows up and out into the panel while the dots circle stays behind as the close button
   const sheetStyle: React.CSSProperties = open
     ? { left: side === 'right' ? total - PANEL_W : 0, top: -(PANEL_H + PANEL_RISE), width: PANEL_W, height: PANEL_H }
-    : { left: 0, top: 0, width: PAD * 2 + col('home'), height: BAR_H }
+    : { left: 0, top: 0, width: PAD * 2 + wide(tab), height: BAR_H }
   const grid = [[0, 1, 2], [3, 4]]
 
   return (
@@ -111,8 +129,7 @@ export default function NavBar() {
       <nav className={`nav${compact ? ' compact' : ''}${open ? ' open' : ''}`} aria-label="Main"
         style={{ width: total, left, gridTemplateColumns: cols.map(c => `${c}px`).join(' ') }}>
         <span className="nav-glass" aria-hidden="true" />
-        <span className={`nav-pill${pillOff ? ' off' : ''}`} aria-hidden="true"
-          style={{ left: pillLeft, width: pillOff ? ITEM : col(compact || idx < 0 ? 'home' : tab) }} />
+        <span className="nav-pill" aria-hidden="true" style={{ left: pillLeft, width: wide(tab) }} />
         <span className="more-glass" aria-hidden="true" style={{ left: total - BAR_H }} />
         <div className={`sheet${open ? ' show' : ''}`} style={sheetStyle} aria-label="All sections" aria-hidden={!open}>
           <div className="sheet-grid" style={{ width: PANEL_W - PANEL_PAD * 2, height: PANEL_H - PANEL_PAD * 2 }}>
@@ -132,7 +149,7 @@ export default function NavBar() {
         {tabs.map(t => (
           <button key={t.id} type="button" className={`nav-item ${t.id}${tab === t.id ? ' active' : ''}`}
             aria-label={t.label} aria-current={tab === t.id ? 'page' : undefined}
-            tabIndex={compact && t.id !== 'home' ? -1 : 0}
+            tabIndex={compact && tab !== t.id ? -1 : 0}
             onClick={() => press(t.id)}>
             <svg viewBox="0 0 24 24" aria-hidden="true">{icons[t.id]}</svg>
             <span className="nav-label" ref={el => { labels.current[t.id] = el }}>{t.label}</span>
