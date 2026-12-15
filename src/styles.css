@@ -73,9 +73,10 @@ body { overflow-x: clip }
 .home::before { content: ""; position: fixed; z-index: 10; top: 0; left: 0; right: 0; height: var(--safe); background: #fff }
 .topbar { position: sticky; top: var(--safe); z-index: 9; display: flex; align-items: center; gap: 10px; margin-top: var(--safe); padding: 6px 12px 10px; background: #fff }
 .brand { flex: none; position: relative; width: 92px; aspect-ratio: 1380 / 750 }
+.brand img { position: absolute; inset: 0; width: 100%; height: 100% }
 .search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: 99px; background: #fff0f4; color: #90062e }
 .search:focus-within { box-shadow: 0 0 0 2px #90062e }
 .search input { width: 100%; border: 0; outline: 0; background: none; color: #2a0610; font: 500 16px 'Baloo 2', sans-serif }
 .topbar svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round }
-.bell { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: #fff0f4; color: #90062e }
+.bell { border: 0; flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: #fff0f4; color: #90062e }
 .alerts { position: absolute; top: 100%; right: 12px; padding: 14px 18px; border-radius: 18px; background: #fff; box-shadow: 0 10px 30px #2a061033; font-weight: 800 }
