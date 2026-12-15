@@ -72,17 +72,21 @@ export default function NavBar() {
       // Scrolling between the top of the page and the Flavours section switches between those two tabs (other tabs stay as chosen)
       const head = document.querySelector('.home .section-title')
       if (head && performance.now() > lock.current) {
-        const reached = head.getBoundingClientRect().top < window.innerHeight * 0.45
+        // Flavours only takes over once its heading is well up the screen (under the top bar), or the page has run out
+        const bar = document.querySelector('.home .topbar')
+        const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 80
+        const reached = atEnd || head.getBoundingClientRect().top < (bar ? bar.getBoundingClientRect().bottom : 0) + 150
         setTab(t => (t === 'home' || t === 'flavours' ? (reached ? 'flavours' : 'home') : t))
       }
     }
     const queue = () => { if (!raf) raf = requestAnimationFrame(check) }
+    const onEnd = () => { lock.current = 0; queue() } // a tap-driven scroll has landed: let scrolling decide the tab again
     recheck.current = queue
     check()
     window.addEventListener('scroll', queue, { passive: true })
-    window.addEventListener('scrollend', queue)
+    window.addEventListener('scrollend', onEnd)
     window.addEventListener('resize', queue)
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', queue); window.removeEventListener('scrollend', queue); window.removeEventListener('resize', queue) }
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', queue); window.removeEventListener('scrollend', onEnd); window.removeEventListener('resize', queue) }
   }, [])
 
   // The panel only exists beside the small bar: close it when the bar grows back, on Escape, or on a tap outside
@@ -105,9 +109,9 @@ export default function NavBar() {
     const head = document.querySelector('.home .section-title')
     const bar = document.querySelector('.home .topbar')
     const top = id === 'home' || !head ? 0 : Math.max(0, window.scrollY + head.getBoundingClientRect().top - (bar ? bar.getBoundingClientRect().bottom : 0) - 14)
-    lock.current = performance.now() + 1100
+    lock.current = performance.now() + 1500
     window.scrollTo({ top, behavior: still ? 'auto' : 'smooth' })
-    window.setTimeout(() => recheck.current(), 1200)
+    window.setTimeout(() => recheck.current(), 1600)
   }
 
   const wide = (id: Tab) => ICON + GAP + lw[id] + SIDE * 2 // width of a tab that shows its name
