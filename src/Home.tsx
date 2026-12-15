@@ -30,9 +30,7 @@ export default function Home() {
           <img src={cone} alt="Chocolate swirl ice cream cone" />
         </article>
         <div className="pick-copy">
-          <span className="tag">Fan favourite</span>
-          <h2>Choco Swirl</h2>
-          <p>Silky chocolate in a crunchy waffle cone</p>
+          <h2>Choco<br />Swirl</h2>
         </div>
       </section>
     </div>
