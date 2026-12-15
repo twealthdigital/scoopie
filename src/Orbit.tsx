@@ -3,16 +3,16 @@ import cone from './assets/saved-home-images/cone.webp'
 import berryCup from './assets/banner/berry-cup.webp'
 import splashCup from './assets/banner/splash.webp'
 import pistaCup from './assets/banner/pistachio-cup.webp'
-import strawberry from './assets/saved-home-images/strawberry.webp'
+import blueSplash from './assets/banner/blue-splash.webp'
 
 // All pictures here have no background, so they can be shown big and burst out of the circle like the hero banner.
 // w = width of the big picture (in design units, 390 = phone width), price is a placeholder: change it here.
 const scoops = [
-  { id: 'pista', name: 'Pista Crush', price: 3500, bg: ['#eaf7d8', '#c9e8a4'], img: pistaCup, w: 340, alt: 'Scoopie cup of pistachio ice cream with berry sauce' },
-  { id: 'splash', name: 'Cookie Splash', price: 3800, bg: ['#ead6dc', '#c79aa8'], img: splashCup, w: 340, alt: 'Scoopie cup of cookies and cream with chocolate splash' },
-  { id: 'berry', name: 'Berry Blast', price: 3200, bg: ['#ffe9d6', '#ffc9a6'], img: berryCup, w: 340, alt: 'Scoopie cup of vanilla ice cream with berry sauce and cookie pieces' },
-  { id: 'choco', name: 'Choco Swirl', price: 2800, bg: ['#ffe3ec', '#ffc2d4'], img: cone, w: 280, alt: 'Chocolate swirl ice cream cone' },
-  { id: 'straw', name: 'Choco Berry', price: 3000, bg: ['#ffe0e8', '#ffb8c8'], img: strawberry, w: 300, alt: 'Chocolate strawberry treat' },
+  { id: 'pista', name: 'Pista Crush', price: 3500, bg: ['#eaf7d8', '#c9e8a4'], img: pistaCup, w: 372, alt: 'Scoopie cup of pistachio ice cream with berry sauce' },
+  { id: 'splash', name: 'Cookie Splash', price: 3800, bg: ['#ead6dc', '#c79aa8'], img: splashCup, w: 372, alt: 'Scoopie cup of cookies and cream with chocolate splash' },
+  { id: 'berry', name: 'Berry Blast', price: 3200, bg: ['#ffe9d6', '#ffc9a6'], img: berryCup, w: 372, alt: 'Scoopie cup of vanilla ice cream with berry sauce and cookie pieces' },
+  { id: 'choco', name: 'Choco Swirl', price: 2800, bg: ['#ffe3ec', '#ffc2d4'], img: cone, w: 300, alt: 'Chocolate swirl ice cream cone' },
+  { id: 'blue', name: 'Blue Splash', price: 3000, bg: ['#e4eeff', '#a9c6ff'], img: blueSplash, w: 300, alt: 'Scoopie tub of vanilla ice cream with blue swirl and pistachios' },
 ]
 
 const N = scoops.length
