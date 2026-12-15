@@ -27,15 +27,15 @@ export default function Home() {
 
       <section className="picks" aria-label="Featured flavours">
         <article className="pick big">
-          <svg className="pick-title" viewBox="0 0 150 200" preserveAspectRatio="none" role="img" aria-label="Choco Swirl">
-            <g fontFamily="Anton, Impact, sans-serif" fontSize="107">
+          <svg className="pick-title" viewBox="0 0 140 150" preserveAspectRatio="none" role="img" aria-label="Choco Swirl">
+            <g fontFamily="Anton, Impact, sans-serif" fontSize="80">
               <g fill="#ffc2d4" transform="translate(3 3)">
-                <text x="0" y="93" textLength="150" lengthAdjust="spacingAndGlyphs">CHOCO</text>
-                <text x="0" y="198" textLength="150" lengthAdjust="spacingAndGlyphs">SWIRL</text>
+                <text x="0" y="69" textLength="140" lengthAdjust="spacingAndGlyphs">CHOCO</text>
+                <text x="0" y="148" textLength="140" lengthAdjust="spacingAndGlyphs">SWIRL</text>
               </g>
               <g fill="#90062e">
-                <text x="0" y="93" textLength="150" lengthAdjust="spacingAndGlyphs">CHOCO</text>
-                <text x="0" y="198" textLength="150" lengthAdjust="spacingAndGlyphs">SWIRL</text>
+                <text x="0" y="69" textLength="140" lengthAdjust="spacingAndGlyphs">CHOCO</text>
+                <text x="0" y="148" textLength="140" lengthAdjust="spacingAndGlyphs">SWIRL</text>
               </g>
             </g>
           </svg>

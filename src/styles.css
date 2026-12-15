@@ -82,7 +82,7 @@ body { overflow-x: clip }
 .alerts { position: absolute; top: 100%; right: 12px; padding: 14px 18px; border-radius: 18px; background: #fff; box-shadow: 0 10px 30px #2a061033; font-weight: 800 }
 
 /* Featured banner: full width, title on the left, cone on the right */
-.picks { height: 260px; margin: 40px 12px 24px }
+.picks { height: 185px; margin: 52px 12px 24px }
 .pick.big { position: relative; height: 100%; border-radius: 24px; background: linear-gradient(160deg, #ffe3ec, #ffc2d4); box-shadow: 0 8px 20px #90062e1a }
-.pick-title { position: absolute; left: 22px; top: 50%; width: 150px; height: 200px; transform: translateY(-50%); overflow: visible }
-.pick.big img { position: absolute; right: 8px; bottom: 6px; height: 112%; max-height: 300px; width: auto; filter: drop-shadow(0 10px 12px #4a1a0a40) }
+.pick-title { position: absolute; left: 22px; top: 50%; width: 140px; height: 150px; transform: translateY(-50%); overflow: visible }
+.pick.big img { position: absolute; right: 8px; bottom: 6px; height: 122%; max-height: 300px; width: auto; filter: drop-shadow(0 10px 12px #4a1a0a40) }
