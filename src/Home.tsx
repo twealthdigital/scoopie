@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import shadow from './assets/shadow.webp'
 import scoopie from './assets/scoopie.webp'
 import cream from './assets/cream.webp'
@@ -8,10 +8,18 @@ import cone from './assets/saved-home-images/cone.webp'
 export default function Home() {
   const [query, setQuery] = useState('')
   const [alerts, setAlerts] = useState(false)
+  const [stuck, setStuck] = useState(false) // topbar turns white once the page scrolls
+
+  useEffect(() => {
+    const onScroll = () => setStuck(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   return (
     <div className="home">
-      <header className="topbar">
+      <header className={`topbar${stuck ? ' stuck' : ''}`}>
         <div className="brand" role="img" aria-label="Scoopie Cream">
           {[shadow, scoopie, cream, drips].map(src => <img key={src} src={src} alt="" />)}
         </div>
@@ -28,16 +36,21 @@ export default function Home() {
       <section className="picks" aria-label="Featured flavours">
         <article className="pick big">
           <svg className="pick-title" viewBox="0 0 140 150" preserveAspectRatio="none" role="img" aria-label="Choco Swirl">
-            <g fontFamily="Anton, Impact, sans-serif" fontSize="80">
-              <g fill="#ffc2d4" transform="translate(3 3)">
+            <defs>
+              <linearGradient id="choco-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#c4124a" />
+                <stop offset="1" stopColor="#8a0529" />
+              </linearGradient>
+              <g id="choco-words" fontFamily="Anton, Impact, sans-serif" fontSize="80">
                 <text x="0" y="69" textLength="140" lengthAdjust="spacingAndGlyphs">CHOCO</text>
                 <text x="0" y="148" textLength="140" lengthAdjust="spacingAndGlyphs">SWIRL</text>
               </g>
-              <g fill="#90062e">
-                <text x="0" y="69" textLength="140" lengthAdjust="spacingAndGlyphs">CHOCO</text>
-                <text x="0" y="148" textLength="140" lengthAdjust="spacingAndGlyphs">SWIRL</text>
-              </g>
-            </g>
+            </defs>
+            {[8, 7, 6, 5, 4, 3, 2, 1].map(i => (
+              <use key={i} href="#choco-words" x={i} y={i} fill="#4a0418" stroke="#4a0418" strokeWidth="9" strokeLinejoin="round" />
+            ))}
+            <use href="#choco-words" fill="#fff" stroke="#fff" strokeWidth="9" strokeLinejoin="round" />
+            <use href="#choco-words" fill="url(#choco-fill)" />
           </svg>
           <div className="pick-cone">
             <img src={cone} alt="Chocolate swirl ice cream cone" />
