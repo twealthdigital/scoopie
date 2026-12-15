@@ -17,7 +17,8 @@ const scoops = [
 
 const N = scoops.length
 const RING_STEP = 22 // degrees between flavours on the outer ring: the 2nd one up or down sits near the top / bottom edge
-const STEP_MS = 1700 // time for the ring to move on by one flavour
+const REST_MS = 2200 // how long the ring stands still on each flavour
+const GLIDE_MS = 650 // how long it takes to glide on to the next one
 const BEAD_REACH = 5 // how many places past the front flavour a bead keeps travelling, far outside the section
 const BIG_STEP = 34 // degrees the big picture sweeps through when it changes
 const grad = (bg: string[]) => `linear-gradient(160deg, ${bg[0]}, ${bg[1]})`
@@ -31,15 +32,19 @@ const offset = (i: number, rot: number) => {
 const mod = (a: number) => ((a % N) + N) % N
 const smooth = (t: number) => t * t * (3 - 2 * t)
 
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+
+type Tween = { from: number; to: number; t0: number; dur: number }
+
 export default function Orbit() {
-  // rot is a smooth, ever-changing number: the ring drifts down a little every frame, so a flavour is in front when rot is close to a whole number.
-  // rotInt (the nearest whole number) decides which flavour is active, and so when the big picture swaps.
+  // Carousel: the ring rests on a flavour, glides to the next one, rests again.
+  // rot is the ring's position while it glides (a smooth number); idx is the flavour it is heading for, so the big picture, name and price change the moment a glide starts.
   const [rot, setRot] = useState(0)
+  const [idx, setIdx] = useState(0)
   const [bag, setBag] = useState<Record<string, number>>({})
-  const rotInt = Math.round(rot)
-  const front = mod(rotInt)
+  const front = mod(idx)
   const cur = scoops[front]
-  const offs = scoops.map((_, i) => offset(i, rotInt))
+  const offs = scoops.map((_, i) => offset(i, idx))
 
   // A flavour that wraps from one end of the big picture's turn to the other must jump, not spin back through the others
   const last = useRef<number[] | null>(null)
@@ -48,30 +53,37 @@ export default function Orbit() {
 
   const root = useRef<HTMLElement>(null)
   const rotRef = useRef(0)
-  const goto = useRef<number | null>(null) // set when someone taps a circle: glide there, then rest a while before drifting on
-  const pauseUntil = useRef(0)
+  const tween = useRef<Tween | null>(null)
+  const nextAt = useRef(performance.now() + REST_MS)
   const visible = useRef(true)
+
+  // Glide the ring to position `to`, then rest for REST_MS (plus extra) before moving on by itself
+  const go = (to: number, extraRest = 0) => {
+    const now = performance.now()
+    const dur = GLIDE_MS * Math.min(2.2, Math.max(1, Math.abs(to - rotRef.current)) ** 0.6)
+    tween.current = { from: rotRef.current, to, t0: now, dur }
+    nextAt.current = now + dur + REST_MS + extraRest
+    setIdx(to)
+  }
 
   useEffect(() => {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const io = new IntersectionObserver(([e]) => { visible.current = e.isIntersecting })
     if (root.current) io.observe(root.current)
     let raf = 0
-    let prev = performance.now()
     const tick = (now: number) => {
-      const dt = Math.min(now - prev, 64)
-      prev = now
-      if (visible.current) {
-        let r = rotRef.current
-        if (goto.current !== null) {
-          const d = goto.current - r
-          r += d * Math.min(1, dt / 140)
-          if (Math.abs(d) < 0.004) { r = goto.current; goto.current = null; pauseUntil.current = now + 2500 }
-        } else if (!still && now > pauseUntil.current) {
-          // Always moving down at the same steady speed: one flavour to the next with no stop, one place every STEP_MS
-          r -= dt / STEP_MS
+      if (!visible.current) nextAt.current = Math.max(nextAt.current, now + REST_MS)
+      else {
+        const t = tween.current
+        if (t) {
+          const p = Math.min(1, (now - t.t0) / t.dur)
+          const r = p >= 1 ? t.to : t.from + (t.to - t.from) * ease(p)
+          if (p >= 1) tween.current = null
+          rotRef.current = r
+          setRot(r)
+        } else if (!still && now >= nextAt.current) {
+          go(Math.round(rotRef.current) - 1) // always down the ring, in the same order
         }
-        if (r !== rotRef.current) { rotRef.current = r; setRot(r) }
       }
       raf = requestAnimationFrame(tick)
     }
@@ -79,8 +91,8 @@ export default function Orbit() {
     return () => { cancelAnimationFrame(raf); io.disconnect() }
   }, [])
 
-  // Tapping a circle glides the ring until that flavour is at the front (the nearest way round)
-  const pick = (i: number) => { goto.current = i + N * Math.round((rotRef.current - i) / N) }
+  // Tapping a circle glides the ring until that flavour is at the front (the nearest way round), then rests a little longer
+  const pick = (i: number) => go(i + N * Math.round((rotRef.current - i) / N), 1500)
   const add = () => setBag(b => ({ ...b, [cur.id]: (b[cur.id] || 0) + 1 }))
 
   return (
@@ -101,7 +113,7 @@ export default function Orbit() {
           {/* Each flavour is a full-size turning layer, so its picture sweeps in along the curve and stays upright */}
           {scoops.map((s, i) => (
             <div key={s.id} className="layer" aria-hidden={i !== front}
-              style={{ '--a': `${offs[i] * BIG_STEP}deg`, '--w': `${s.w}`, opacity: offs[i] === 0 ? 1 : 0, transition: jumped(i) ? 'none' : undefined } as React.CSSProperties}>
+              style={{ '--a': `${-offs[i] * BIG_STEP}deg`, '--w': `${s.w}`, opacity: offs[i] === 0 ? 1 : 0, transition: jumped(i) ? 'none' : undefined } as React.CSSProperties}>
               <img src={s.img} alt={i === front ? s.alt : ''} />
             </div>
           ))}
