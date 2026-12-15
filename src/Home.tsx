@@ -30,7 +30,18 @@ export default function Home() {
           <img src={cone} alt="Chocolate swirl ice cream cone" />
         </article>
         <div className="pick-copy">
-          <h2>Choco<br />Swirl</h2>
+          <svg viewBox="0 0 165 270" preserveAspectRatio="none" role="img" aria-label="Choco Swirl">
+            <g fontFamily="Anton, Impact, sans-serif" fontSize="146">
+              <g fill="#ffc2d4" transform="translate(3 3)">
+                <text x="0" y="127" textLength="165" lengthAdjust="spacingAndGlyphs">CHOCO</text>
+                <text x="0" y="268" textLength="165" lengthAdjust="spacingAndGlyphs">SWIRL</text>
+              </g>
+              <g fill="#90062e">
+                <text x="0" y="127" textLength="165" lengthAdjust="spacingAndGlyphs">CHOCO</text>
+                <text x="0" y="268" textLength="165" lengthAdjust="spacingAndGlyphs">SWIRL</text>
+              </g>
+            </g>
+          </svg>
         </div>
       </section>
     </div>
