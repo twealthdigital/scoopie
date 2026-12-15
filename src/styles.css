@@ -195,15 +195,10 @@ body { overflow-x: clip }
 .dock { --spring: linear(0, 0.116, 0.36, 0.618, 0.829, 0.973, 1.052, 1.081, 1.08, 1.062, 1.04, 1.021, 1.006, 0.998, 0.994, 0.993, 0.994, 0.996, 0.998, 0.999, 1, 1, 1.001, 1.001, 1);
   --ease: cubic-bezier(.22, 1, .36, 1); --h: 64px; --cw: 128px; --wine: #90062e;
   position: fixed; z-index: 20; bottom: calc(12px + env(safe-area-inset-bottom)); left: max(0px, calc(50% - 280px)); width: min(100%, 560px); height: var(--h); pointer-events: none }
-.nav { position: absolute; top: 0; left: 12px; width: calc(100% - 24px); height: var(--h); display: grid; grid-template-columns: repeat(5, 1fr) 0fr; padding: 0 6px; border-radius: 99px; pointer-events: auto;
-  background: linear-gradient(180deg, #ffffffa8, #fff3f770); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
-  box-shadow: 0 12px 32px #90062e33, 0 2px 6px #2a061014, inset 0 1px 1px #ffffffe6, inset 0 -1px 2px #90062e1a;
+.nav { position: absolute; top: 0; left: 12px; width: calc(100% - 24px); height: var(--h); display: grid; grid-template-columns: repeat(5, 1fr) 0fr; padding: 0 5px; border-radius: 99px; pointer-events: auto; overflow: hidden;
+  background: linear-gradient(180deg, #ffffff40, #ffffff1f); border: 1px solid #ffffffb3; -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
+  box-shadow: 0 12px 32px #90062e33, 0 2px 6px #2a061014, inset 0 1px 1px #fffffff2, inset 0 -1px 2px #90062e26;
   transition: width .6s var(--ease), left .6s var(--ease), grid-template-columns .6s var(--ease) }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .nav { background: #fffffff2 } }
-/* Thin curved outline that catches the light along the edge */
-.nav::before { content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(140deg, #fffffff2, #90062e2e 45%, #ffffffb3 75%, #90062e1f);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0) }
 
 .nav.compact { grid-template-columns: 1fr 0fr 0fr 0fr 0fr 1fr; width: var(--cw); transition: width .8s var(--spring), left .8s var(--spring), grid-template-columns .8s var(--spring) }
 .nav.compact.right { left: calc(100% - 12px - var(--cw)) }
