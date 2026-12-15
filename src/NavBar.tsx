@@ -26,12 +26,17 @@ const ICON = 22
 const GAP = 6 // between the icon and its name
 const SIDE = 14 // space left and right of the icon + name inside the wine pill
 const EDGE = 12 // distance from the screen edge when the bar docks to a side
+const PANEL_COLS = 3, CELL_W = 76, CELL_H = 64, CELL_GAP = 6, PANEL_PAD = 10, PANEL_RISE = 10 // the pop-up panel and how far it floats above the bar
+const PANEL_W = PANEL_COLS * CELL_W + (PANEL_COLS - 1) * CELL_GAP + PANEL_PAD * 2
+const PANEL_H = 2 * CELL_H + CELL_GAP + PANEL_PAD * 2
+const BAR_H = 60
 const guess: Record<Tab, number> = { home: 38, flavours: 54, shop: 36, categories: 68, profile: 40 } // name widths until measured
 
 export default function NavBar() {
   const [tab, setTab] = useState<Tab>('home')
   const [compact, setCompact] = useState(false)
   const [side, setSide] = useState<'left' | 'right'>('right') // the side the small bar docks to, away from the price and Add button
+  const [open, setOpen] = useState(false) // the More panel
   const [lw, setLw] = useState<Record<Tab, number>>(guess)
   const dock = useRef<HTMLDivElement>(null)
   const labels = useRef<Partial<Record<Tab, HTMLSpanElement | null>>>({})
@@ -69,13 +74,25 @@ export default function NavBar() {
     return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', queue); window.removeEventListener('resize', queue) }
   }, [])
 
+  // The panel only exists beside the small bar: close it when the bar grows back, on Escape, or on a tap outside
+  useEffect(() => { if (!compact) setOpen(false) }, [compact])
+  useEffect(() => {
+    if (!open) return
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    const out = (e: PointerEvent) => { if (dock.current && !dock.current.contains(e.target as Node)) setOpen(false) }
+    window.addEventListener('keydown', key)
+    document.addEventListener('pointerdown', out)
+    return () => { window.removeEventListener('keydown', key); document.removeEventListener('pointerdown', out) }
+  }, [open])
+
   const press = (id: Tab) => {
     if (id === 'home' && tab === 'home') window.scrollTo({ top: 0, behavior: 'smooth' })
     setTab(id)
+    setOpen(false)
   }
 
-  const open = (id: Tab) => ICON + GAP + lw[id] + SIDE * 2 // width of a tab that shows its name
-  const col = (id: Tab) => (tab === id ? open(id) : ITEM)
+  const wide = (id: Tab) => ICON + GAP + lw[id] + SIDE * 2 // width of a tab that shows its name
+  const col = (id: Tab) => (tab === id ? wide(id) : ITEM)
   const cols = compact ? [col('home'), 0, 0, 0, 0, ITEM] : [...tabs.map(t => col(t.id)), 0]
   const total = cols.reduce((a, b) => a + b, 0) + PAD * 2
   const idx = tabs.findIndex(t => t.id === tab)
@@ -83,13 +100,35 @@ export default function NavBar() {
   const pillOff = compact && tab !== 'home'
   const left = !compact ? `calc(50% - ${total / 2}px)` : side === 'right' ? `calc(100% - ${EDGE + total}px)` : `${EDGE}px`
 
+  // The Home part of the bar is the panel's starting shape: it grows up and out into the panel while the dots circle stays behind as the close button
+  const sheetStyle: React.CSSProperties = open
+    ? { left: side === 'right' ? total - PANEL_W : 0, top: -(PANEL_H + PANEL_RISE), width: PANEL_W, height: PANEL_H }
+    : { left: 0, top: 0, width: PAD * 2 + col('home'), height: BAR_H }
+  const grid = [[0, 1, 2], [3, 4]]
+
   return (
     <div className="dock" ref={dock}>
-      <nav className={`nav${compact ? ' compact' : ''}`} aria-label="Main"
+      <nav className={`nav${compact ? ' compact' : ''}${open ? ' open' : ''}`} aria-label="Main"
         style={{ width: total, left, gridTemplateColumns: cols.map(c => `${c}px`).join(' ') }}>
         <span className="nav-glass" aria-hidden="true" />
         <span className={`nav-pill${pillOff ? ' off' : ''}`} aria-hidden="true"
           style={{ left: pillLeft, width: pillOff ? ITEM : col(compact || idx < 0 ? 'home' : tab) }} />
+        <span className="more-glass" aria-hidden="true" style={{ left: total - BAR_H }} />
+        <div className={`sheet${open ? ' show' : ''}`} style={sheetStyle} aria-label="All sections" aria-hidden={!open}>
+          <div className="sheet-grid" style={{ width: PANEL_W - PANEL_PAD * 2, height: PANEL_H - PANEL_PAD * 2 }}>
+            {grid.flat().map((i, n) => {
+              const t = tabs[i]
+              return (
+                <button key={t.id} type="button" className={`sheet-item${tab === t.id ? ' active' : ''}`} tabIndex={open ? 0 : -1}
+                  aria-current={tab === t.id ? 'page' : undefined} style={{ transitionDelay: open ? `${0.2 + n * 0.05}s` : '0s' }}
+                  onClick={() => press(t.id)}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">{icons[t.id]}</svg>
+                  <span>{t.label}</span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
         {tabs.map(t => (
           <button key={t.id} type="button" className={`nav-item ${t.id}${tab === t.id ? ' active' : ''}`}
             aria-label={t.label} aria-current={tab === t.id ? 'page' : undefined}
@@ -99,9 +138,13 @@ export default function NavBar() {
             <span className="nav-label" ref={el => { labels.current[t.id] = el }}>{t.label}</span>
           </button>
         ))}
-        {/* Only shows when the nav is small. It does nothing yet. */}
-        <button type="button" className="nav-item more" aria-label="More" tabIndex={compact ? 0 : -1}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">{icons.more}</svg>
+        {/* Only shows when the nav is small. It opens the panel, and turns into the close button. */}
+        <button type="button" className="nav-item more" aria-label={open ? 'Close' : 'More'} aria-expanded={open} tabIndex={compact ? 0 : -1}
+          onClick={() => setOpen(o => !o)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <g className="dots"><circle cx="6" cy="12" r="1.3" /><circle cx="12" cy="12" r="1.3" /><circle cx="18" cy="12" r="1.3" /></g>
+            <path className="cross" d="M7 7l10 10M17 7 7 17" />
+          </svg>
         </button>
       </nav>
     </div>
