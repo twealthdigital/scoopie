@@ -85,4 +85,5 @@ body { overflow-x: clip }
 .picks { height: 185px; margin: 52px 12px 24px }
 .pick.big { position: relative; height: 100%; border-radius: 24px; background: linear-gradient(160deg, #ffe3ec, #ffc2d4); box-shadow: 0 8px 20px #90062e1a }
 .pick-title { position: absolute; left: 22px; top: 50%; width: 140px; height: 150px; transform: translateY(-50%); overflow: visible }
-.pick.big img { position: absolute; right: 8px; bottom: 6px; height: 122%; max-height: 300px; width: auto; filter: drop-shadow(0 10px 12px #4a1a0a40) }
+.pick-cone { position: absolute; right: 0; top: -55px; bottom: 0; width: 200px; overflow: hidden; border-radius: 0 0 24px 0 }
+.pick-cone img { position: absolute; right: -34px; top: 0; height: 360px; width: auto; }

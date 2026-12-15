@@ -39,7 +39,9 @@ export default function Home() {
               </g>
             </g>
           </svg>
-          <img src={cone} alt="Chocolate swirl ice cream cone" />
+          <div className="pick-cone">
+            <img src={cone} alt="Chocolate swirl ice cream cone" />
+          </div>
         </article>
       </section>
     </div>
