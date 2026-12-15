@@ -20,14 +20,14 @@ export default function Intro({ onDone }: { onDone: () => void }) {
 
   useEffect(() => {
     if (!play) return
-    const a = setTimeout(() => setLeave(true), 4300)
-    const b = setTimeout(onDone, 4750)
+    const a = setTimeout(() => setLeave(true), 4500)
+    const b = setTimeout(onDone, 4950)
     return () => { clearTimeout(a); clearTimeout(b) }
   }, [play, onDone])
 
   return (
     <div className={`intro${play ? ' play' : ''}${leave ? ' leave' : ''}`} onClick={onDone}>
-      <Drip />
+      <Drip play={play} />
       <div className="logo" ref={box} role="img" aria-label="Scoopie Cream">
         {Object.entries(layers).map(([name, src]) => <img key={name} className={name} src={src} alt="" />)}
       </div>
