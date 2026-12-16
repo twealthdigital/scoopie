@@ -36,11 +36,14 @@ export default function Detail({ item, from, getSource, onAdd, onClosed }: Props
   // Put the picture on the card, then fly it there from where it was
   useLayoutEffect(() => {
     const r = root.current!, c = card.current!, im = img.current!
+    // No card: the picture is the hero. It is drawn very large (bleeding off both sides), standing on the text below it,
+    // and the area it fills is whatever space is left above the name.
     const aspect = from.width / from.height
-    const w = Math.min(c.offsetWidth * 0.94, c.offsetHeight * 1.08 * aspect)
+    const rw = r.clientWidth
+    const w = Math.min(rw * 1.3, c.offsetHeight * 1.05 * aspect)
     const h = w / aspect
-    const left = c.offsetLeft + (c.offsetWidth - w) / 2
-    const top = c.offsetTop + (c.offsetHeight - h) / 2 - c.offsetHeight * 0.03
+    const left = (rw - w) / 2
+    const top = c.offsetTop + c.offsetHeight - h
     Object.assign(im.style, { left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${h}px` })
     const box = r.getBoundingClientRect()
     rest.current = { x: box.left + left, y: box.top + top, w, h }
@@ -89,6 +92,7 @@ export default function Detail({ item, from, getSource, onAdd, onClosed }: Props
       </button>
       <div ref={card} className="detail-card" />
       <img ref={img} className="detail-img" src={item.img} alt={item.alt} draggable={false} />
+      <div className="detail-fade" aria-hidden="true" />
       <div className="detail-info">
         <h2 className="detail-name" data-s="" style={stagger(0.55)}>{item.name}</h2>
         <p className="detail-about" data-s="" style={stagger(0.66)}>{item.about}</p>
