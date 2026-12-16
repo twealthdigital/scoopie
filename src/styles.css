@@ -255,3 +255,11 @@ body { overflow-x: clip }
 .sheet-item:active { scale: .94 }
 .sheet-item:focus-visible { outline: 2px solid #fca52e; outline-offset: -3px }
 @media (prefers-reduced-motion: reduce) { .sheet, .more-glass, .sheet-item, .nav-glass, .nav-item.more .dots, .nav-item.more .cross { transition-duration: .01s !important; transition-delay: 0s !important } }
+
+/* Smoother while scrolling: the bar, its columns and the pill share one calm curve (no wobble when the tab changes mid-scroll),
+   and each glass layer gets its own graphics layer so the blur doesn't flash white while it resizes. */
+.nav { transition: width .6s var(--ease), left .6s var(--ease), grid-template-columns .6s var(--ease) }
+.nav-pill { transition: left .6s var(--ease), width .6s var(--ease), opacity .25s }
+.nav-label { transition: max-width .6s var(--ease), margin-left .6s var(--ease), opacity .2s }
+.nav-item.active .nav-label { transition: max-width .6s var(--ease), margin-left .6s var(--ease), opacity .3s .12s }
+.nav-glass, .sheet, .more-glass { transform: translateZ(0); backface-visibility: hidden; will-change: transform }

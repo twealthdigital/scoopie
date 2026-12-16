@@ -40,6 +40,7 @@ export default function NavBar() {
   const [lw, setLw] = useState<Record<Tab, number>>(guess)
   const dock = useRef<HTMLDivElement>(null)
   const lock = useRef(0) // while a tap-driven scroll is under way, scrolling must not change the active tab
+  const cand = useRef<{ tab: Tab; since: number }>({ tab: 'home', since: 0 })
   const recheck = useRef<() => void>(() => {})
   const labels = useRef<Partial<Record<Tab, HTMLSpanElement | null>>>({})
 
@@ -76,7 +77,11 @@ export default function NavBar() {
         const bar = document.querySelector('.home .topbar')
         const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 80
         const reached = atEnd || head.getBoundingClientRect().top < (bar ? bar.getBoundingClientRect().bottom : 0) + 150
-        setTab(t => (t === 'home' || t === 'flavours' ? (reached ? 'flavours' : 'home') : t))
+        // Only switch once the same answer has held for a moment, so a flick past the line doesn't make the bar flip back and forth
+        const want: Tab = reached ? 'flavours' : 'home'
+        const now = performance.now()
+        if (want !== cand.current.tab) { cand.current = { tab: want, since: now }; window.setTimeout(queue, 140) }
+        else if (now - cand.current.since >= 120) setTab(t => (t === 'home' || t === 'flavours' ? want : t))
       }
     }
     const queue = () => { if (!raf) raf = requestAnimationFrame(check) }
