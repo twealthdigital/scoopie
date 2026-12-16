@@ -1,13 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
-type Tab = 'home' | 'flavours' | 'shop' | 'offers' | 'profile'
+type Tab = 'home' | 'flavours' | 'shop' | 'offers'
 
 const icons: Record<Tab | 'more', JSX.Element> = {
   home: <path d="M4 11.2 12 4l8 7.2V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.2H9v5.2H5.5A1.5 1.5 0 0 1 4 19z" />,
   flavours: <><path d="M7.5 11.5a4.5 4.5 0 0 1 9 0z" /><path d="m8 11.5 4 9.5 4-9.5" /><path d="M10 14.2l2.2 4.6M13.4 13.4l-1 2.3" /></>,
   shop: <><path d="M5.5 8h13l-1 11.5a1.5 1.5 0 0 1-1.5 1.4H8a1.5 1.5 0 0 1-1.5-1.4z" /><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5" /></>,
   offers: <><path d="M3.5 4.5v6.6l9.4 9.4a1.6 1.6 0 0 0 2.3 0l5.3-5.3a1.6 1.6 0 0 0 0-2.3L11.1 3.5H4.5a1 1 0 0 0-1 1z" /><circle cx="8" cy="8" r="1.3" /></>,
-  profile: <><circle cx="12" cy="8.5" r="3.8" /><path d="M4.5 20c.8-3.6 3.7-5.6 7.5-5.6s6.7 2 7.5 5.6" /></>,
   more: <><circle cx="6" cy="12" r="1.3" /><circle cx="12" cy="12" r="1.3" /><circle cx="18" cy="12" r="1.3" /></>,
 }
 
@@ -16,13 +15,12 @@ const tabs: { id: Tab; label: string }[] = [
   { id: 'flavours', label: 'Flavours' },
   { id: 'shop', label: 'Shop' },
   { id: 'offers', label: 'Offers' },
-  { id: 'profile', label: 'Profile' },
 ]
 
 // Sizes in px. Every width and position is worked out here, so the bar, the columns and the wine pill all move in step.
 const PAD = 6 // space around the row inside the glass
 const ITEM = 46 // a tab showing only its icon
-const ICON = 22
+const ICON = 24
 const GAP = 6 // between the icon and its name
 const SIDE = 14 // space left and right of the icon + name inside the wine pill
 const EDGE = 12 // distance from the screen edge when the bar docks to a side
@@ -30,7 +28,7 @@ const PANEL_COLS = 3, CELL_W = 76, CELL_H = 64, CELL_GAP = 6, PANEL_PAD = 10, PA
 const PANEL_W = PANEL_COLS * CELL_W + (PANEL_COLS - 1) * CELL_GAP + PANEL_PAD * 2
 const PANEL_H = 2 * CELL_H + CELL_GAP + PANEL_PAD * 2
 const BAR_H = 60
-const guess: Record<Tab, number> = { home: 38, flavours: 54, shop: 36, offers: 44, profile: 40 } // name widths until measured
+const guess: Record<Tab, number> = { home: 38, flavours: 54, shop: 36, offers: 44 } // name widths until measured
 
 export default function NavBar({ away = false }: { away?: boolean }) {
   const [tab, setTab] = useState<Tab>('home')
@@ -138,7 +136,7 @@ export default function NavBar({ away = false }: { away?: boolean }) {
   const sheetStyle: React.CSSProperties = open
     ? { left: side === 'right' ? total - PANEL_W : 0, top: -(PANEL_H + PANEL_RISE), width: PANEL_W, height: PANEL_H }
     : { left: 0, top: 0, width: PAD * 2 + wide(tab), height: BAR_H }
-  const grid = [[0, 1, 2], [3, 4]]
+  const grid = [[0, 1, 2], [3]]
 
   return (
     <div className={`dock${away ? ' away' : ''}`} ref={dock} aria-hidden={away}>

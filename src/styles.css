@@ -214,9 +214,9 @@ body { overflow-x: clip }
 .nav-pill.off { opacity: 0 }
 
 .nav-item { position: relative; z-index: 2; min-width: 0; height: 48px; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 99px;
-  background: none; color: #5a0a22; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  background: none; color: #3a0415; cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: opacity .3s .2s, scale .45s .2s var(--ease), color .3s }
-.nav-item svg { display: block; flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; transition: scale .2s var(--ease) }
+.nav-item svg { display: block; flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: scale .2s var(--ease) }
 .nav-item:active svg { scale: .86 }
 .nav-item:focus-visible { outline: 2px solid #fca52e; outline-offset: -3px }
 /* The name only shows on the active tab, beside its icon, in white */
@@ -252,10 +252,10 @@ body { overflow-x: clip }
 .more-glass { z-index: 1; top: 0; width: 60px; height: 60px; border-radius: 50%; transition: left .7s var(--spring), opacity .2s .05s }
 .nav.open .more-glass { opacity: 1; transition: left .7s var(--spring), opacity .2s }
 .sheet-grid { position: absolute; left: 10px; top: 10px; display: grid; grid-template-columns: repeat(3, 76px); grid-auto-rows: 64px; gap: 6px }
-.sheet-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0; border: 0; border-radius: 20px; background: none; color: #5a0a22; cursor: pointer;
+.sheet-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0; border: 0; border-radius: 20px; background: none; color: #3a0415; cursor: pointer;
   font: 700 .78rem/1 'Baloo 2', sans-serif; -webkit-tap-highlight-color: transparent; opacity: 0; scale: .8; transition: opacity .3s, scale .45s var(--ease), background .3s, color .3s }
 .sheet.show .sheet-item { opacity: 1; scale: 1 }
-.sheet-item svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round }
+.sheet-item svg { display: block; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
 .sheet-item.active { background: linear-gradient(180deg, #b30b3c, #7c0525); color: #fff; box-shadow: 0 6px 14px rgba(144, 6, 46, .35), inset 0 1px 0 rgba(255, 255, 255, .3) }
 .sheet-item:active { scale: .94 }
 .sheet-item:focus-visible { outline: 2px solid #fca52e; outline-offset: -3px }
