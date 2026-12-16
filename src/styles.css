@@ -157,6 +157,11 @@ body { overflow-x: clip }
 /* Soft white fade over the top edge, so the cut where the circle and ring stop is not visible */
 .stage::before { content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: calc(var(--u) * 92); pointer-events: none;
   background: linear-gradient(#fff 0%, #fff 40%, #ffffffd9 56%, #ffffff66 78%, #fff0 100%) }
+/* The same kind of soft fade over the bottom edge, with a little blur that builds up toward the edge, so the beads come in out of a haze */
+.stage::after { content: ""; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 110); pointer-events: none;
+  background: linear-gradient(#fff0 0%, #ffffff8c 45%, #ffffffe6 78%, #fff 100%);
+  -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+  -webkit-mask-image: linear-gradient(transparent 0%, #000 60%); mask-image: linear-gradient(transparent 0%, #000 60%) }
 /* Flavour name: big glossy black text, top */
 .name { pointer-events: none; position: absolute; z-index: 3; top: calc(var(--u) * 12); left: calc(var(--u) * 12); right: calc(var(--u) * 12); text-align: center; white-space: nowrap; font: 400 calc(var(--u) * 46) / 1.1 'Bagel Fat One', 'Baloo 2', sans-serif; color: transparent;
   /* Glossy black: a glass-like light band across the top of the letters, a faint reflection low down, and a shine that sweeps across now and then */
