@@ -73,18 +73,20 @@ export default function NavBar({ away = false }: { away?: boolean }) {
       setCompact(overlaps)
       if (overlaps) setSide(b.left - s.left + b.width / 2 < s.width / 2 ? 'right' : 'left')
 
-      // Scrolling between the top of the page and the Flavours section switches between those two tabs (other tabs stay as chosen)
-      const head = document.querySelector('.home .section-title')
-      if (head && performance.now() > lock.current) {
-        // Flavours only takes over once its heading is well up the screen (under the top bar), or the page has run out
+      // Scrolling moves the active tab down the page: Home, then Flavours, then Shop. Each one only takes over once its heading is well up
+      // the screen (under the top bar), so Flavours stays lit all the way down to the Shop heading. Other tabs stay as chosen.
+      if (performance.now() > lock.current) {
         const bar = document.querySelector('.home .topbar')
+        const edge = bar ? bar.getBoundingClientRect().bottom : 0
+        const top = (name: string) => document.querySelector(`.home [data-section="${name}"]`)?.getBoundingClientRect().top
+        const reach = (name: Tab) => { const t = top(name); return t !== undefined && t < edge + (tabRef.current === name ? 230 : 150) }
         const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 80
-        const reached = atEnd || head.getBoundingClientRect().top < (bar ? bar.getBoundingClientRect().bottom : 0) + (tabRef.current === 'flavours' ? 230 : 150)
+        const shopTop = top('shop')
+        const want: Tab = reach('shop') || (atEnd && shopTop !== undefined && shopTop < window.innerHeight) ? 'shop' : reach('flavours') ? 'flavours' : 'home'
         // Only switch once the same answer has held for a moment, so a flick past the line doesn't make the bar flip back and forth
-        const want: Tab = reached ? 'flavours' : 'home'
         const now = performance.now()
         if (want !== cand.current.tab) { cand.current = { tab: want, since: now }; window.setTimeout(queue, 140) }
-        else if (now - cand.current.since >= 120) setTab(t => (t === 'home' || t === 'flavours' ? want : t))
+        else if (now - cand.current.since >= 120) setTab(t => (t === 'home' || t === 'flavours' || t === 'shop' ? want : t))
       }
     }
     const queue = () => { if (!raf) raf = requestAnimationFrame(check) }
@@ -113,10 +115,10 @@ export default function NavBar({ away = false }: { away?: boolean }) {
   const press = (id: Tab) => {
     setTab(id)
     setOpen(false)
-    if (id !== 'home' && id !== 'flavours') return
-    // Home goes back to the top; Flavours brings its section up under the top bar (the page stops where it can)
+    if (id !== 'home' && id !== 'flavours' && id !== 'shop') return
+    // Home goes back to the top; Flavours and Shop bring their section up under the top bar
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const head = document.querySelector('.home .section-title')
+    const head = document.querySelector(`.home [data-section="${id}"]`)
     const bar = document.querySelector('.home .topbar')
     const top = id === 'home' || !head ? 0 : Math.max(0, window.scrollY + head.getBoundingClientRect().top - (bar ? bar.getBoundingClientRect().bottom : 0) - 14)
     lock.current = performance.now() + 1500

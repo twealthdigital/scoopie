@@ -349,3 +349,33 @@ html { scrollbar-gutter: stable }
 .dock { transform: none; transition: bottom .55s cubic-bezier(.3, .8, .25, 1), visibility 0s }
 .dock.away { transform: none; bottom: -100px; visibility: hidden; transition: bottom .45s cubic-bezier(.5, 0, .75, .4), visibility 0s .45s }
 @media (prefers-reduced-motion: reduce) { .dock, .dock.away { transition-duration: .01s !important; transition-delay: 0s !important } }
+
+/* ---- Shop: category chips and a 2 x 2 grid of cards. Each picture rises a little out of the top of its card. ---- */
+.shop { padding: 18px 12px 110px }
+.shop .section-title { margin: 0 4px }
+.chips { display: flex; gap: 8px; margin: 12px -12px 0; padding: 4px 16px; overflow-x: auto; scrollbar-width: none }
+.chips::-webkit-scrollbar { display: none }
+.chip { flex: none; height: 38px; padding: 0 16px; border: 0; border-radius: 99px; background: #fff0f4; color: #90062e; font: 800 .95rem 'Baloo 2', sans-serif; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: background .35s, color .35s, box-shadow .35s, transform .2s }
+.chip:active { transform: scale(.95) }
+.chip.on { background: #90062e; color: #fff; box-shadow: 0 6px 14px #90062e40 }
+.chip:focus-visible { outline: 3px solid #fca52e; outline-offset: 2px }
+.shop-wrap { margin-top: 36px; transition: height .5s cubic-bezier(.22, 1, .36, 1) }
+.shop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; row-gap: 38px }
+.card { position: relative; padding: 0 12px 12px; border-radius: 24px; background: linear-gradient(160deg, var(--c1), var(--c2)); box-shadow: 0 8px 20px #90062e1f;
+  transition: opacity .2s, scale .25s }
+.card.out { opacity: 0; scale: .9 }
+.card-pic { display: grid; place-items: center; height: 132px; margin: -24px -4px 0 }
+.card-pic img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 10px 10px #90062e33); user-select: none }
+.card-name { margin-top: 4px; font: 800 1.02rem/1.15 'Baloo 2', sans-serif; color: #2a0610 }
+.card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px }
+.card-price { font: 400 1.25rem/1 'Bagel Fat One', 'Baloo 2', sans-serif; color: #90062e }
+.card-price small { margin-right: 1px; font: 800 .65em 'Baloo 2', sans-serif }
+.card-add { position: relative; display: grid; place-items: center; flex: none; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: #90062e; color: #fff; cursor: pointer;
+  box-shadow: 0 3px 0 #fcd9a1; -webkit-tap-highlight-color: transparent }
+.card-add:active { transform: translateY(2px); box-shadow: 0 1px 0 #fcd9a1 }
+.card-add:focus-visible { outline: 3px solid #fca52e; outline-offset: 2px }
+.card-add svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round }
+.card-count { position: absolute; top: -7px; right: -7px; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 99px; background: #fff; color: #90062e;
+  font: 800 .75rem/1 'Baloo 2', sans-serif; box-shadow: 0 2px 6px #2a061033; animation: note-in .35s cubic-bezier(.2, .9, .3, 1.4) both }
+@media (prefers-reduced-motion: reduce) { .chip, .card, .shop-wrap { transition-duration: .01s !important } }

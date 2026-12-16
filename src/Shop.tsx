@@ -1,0 +1,114 @@
+import { useLayoutEffect, useRef, useState } from 'react'
+import cone from './assets/saved-home-images/cone.webp'
+import oreo from './assets/saved-home-images/oreo.webp'
+import strawberry from './assets/saved-home-images/strawberry.webp'
+import vanilla from './assets/saved-home-images/vanilla.webp'
+import berryCup from './assets/banner/berry-cup.webp'
+import splashCup from './assets/banner/splash.webp'
+import pistaCup from './assets/banner/pistachio-cup.webp'
+import blueSplash from './assets/banner/blue-splash.webp'
+
+type Cat = 'all' | 'chocolate' | 'milk' | 'cream' | 'multicolor' | 'vanilla'
+const cats: { id: Cat; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'chocolate', label: 'Chocolate' },
+  { id: 'milk', label: 'Milk' },
+  { id: 'cream', label: 'Cream' },
+  { id: 'multicolor', label: 'Multicolor' }, // for the colourful ones that don't fit the others: berry pinks, pistachio green, blue
+  { id: 'vanilla', label: 'Vanilla' },
+]
+
+// Names, prices and categories here are placeholders made from the pictures: change them as you like. A flavour can sit in more than one category.
+const products = [
+  { id: 'choco-swirl', name: 'Choco Swirl', price: 2800, cats: ['chocolate'], bg: ['#ffe3ec', '#ffc2d4'], img: cone, alt: 'Chocolate swirl ice cream cone' },
+  { id: 'choco-berry', name: 'Choco Berry', price: 2200, cats: ['chocolate'], bg: ['#ffe0e8', '#ffc2d4'], img: strawberry, alt: 'Chocolate cupcake with strawberry on top' },
+  { id: 'cookie-splash', name: 'Cookie Splash', price: 3800, cats: ['milk', 'chocolate'], bg: ['#ead6dc', '#c79aa8'], img: splashCup, alt: 'Scoopie cup of cookies and cream with chocolate splash' },
+  { id: 'oreo-crumble', name: 'Oreo Crumble', price: 2400, cats: ['milk', 'cream'], bg: ['#f1e6df', '#dcc9bf'], img: oreo, alt: 'Cookies and cream cupcake with a cookie on top' },
+  { id: 'berry-blast', name: 'Berry Blast', price: 3200, cats: ['cream', 'multicolor'], bg: ['#ffe9d6', '#ffc9a6'], img: berryCup, alt: 'Scoopie cup of vanilla ice cream with berry sauce and cookie pieces' },
+  { id: 'vanilla-swirl', name: 'Vanilla Swirl', price: 2000, cats: ['vanilla', 'cream'], bg: ['#fff3d1', '#ffe0a0'], img: vanilla, alt: 'Vanilla cupcake with a swirl of cream and sprinkles' },
+  { id: 'blue-splash', name: 'Blue Splash', price: 3000, cats: ['vanilla', 'multicolor'], bg: ['#e4eeff', '#a9c6ff'], img: blueSplash, alt: 'Scoopie tub of vanilla ice cream with blue swirl and pistachios' },
+  { id: 'pista-crush', name: 'Pista Crush', price: 3500, cats: ['multicolor'], bg: ['#eaf7d8', '#c9e8a4'], img: pistaCup, alt: 'Scoopie cup of pistachio ice cream with berry sauce' },
+]
+const inCat = (c: Cat) => products.filter(p => c === 'all' || p.cats.includes(c))
+const EASE = 'cubic-bezier(.22, 1, .36, 1)'
+
+export default function Shop() {
+  const [cat, setCat] = useState<Cat>('all') // the chip that is lit
+  const [shown, setShown] = useState<Cat>('all') // the category whose cards are on screen
+  const [leaving, setLeaving] = useState<string[]>([]) // cards fading out before the swap
+  const [bag, setBag] = useState<Record<string, number>>({})
+  const wrap = useRef<HTMLDivElement>(null)
+  const grid = useRef<HTMLDivElement>(null)
+  const before = useRef(new Map<string, DOMRect>()) // where each card was before the change
+  const timer = useRef(0)
+  const first = useRef(true)
+
+  const snapshot = () => {
+    before.current.clear()
+    grid.current?.querySelectorAll<HTMLElement>('[data-id]').forEach(el => before.current.set(el.dataset.id!, el.getBoundingClientRect()))
+  }
+
+  // Picking a category: the cards that are not in it fade out, then the rest glide to their new places while new ones pop in
+  const pick = (next: Cat) => {
+    if (next === cat) return
+    setCat(next)
+    window.clearTimeout(timer.current)
+    const keep = new Set(inCat(next).map(p => p.id))
+    const out = inCat(shown).filter(p => !keep.has(p.id)).map(p => p.id)
+    if (wrap.current) wrap.current.style.height = `${wrap.current.offsetHeight}px` // hold the height, then ease to the new one
+    setLeaving(out)
+    timer.current = window.setTimeout(() => {
+      snapshot(); setLeaving([]); setShown(next)
+      window.setTimeout(() => { if (wrap.current) wrap.current.style.height = '' }, 900) // never leave the height pinned
+    }, out.length ? 230 : 0)
+  }
+
+  useLayoutEffect(() => {
+    if (first.current) { first.current = false; return }
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const els = grid.current?.querySelectorAll<HTMLElement>('[data-id]') ?? []
+    let n = 0
+    els.forEach(el => {
+      const old = before.current.get(el.dataset.id!)
+      const now = el.getBoundingClientRect()
+      if (old) {
+        const dx = old.left - now.left, dy = old.top - now.top
+        if (dx || dy) el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: still ? 1 : 520, easing: EASE })
+      } else {
+        el.animate([{ opacity: 0, transform: 'translateY(18px) scale(.88)' }, { opacity: 1, transform: 'none' }], { duration: still ? 1 : 460, delay: still ? 0 : 140 + n++ * 55, easing: EASE, fill: 'backwards' })
+      }
+    })
+    if (wrap.current && grid.current) wrap.current.style.height = `${grid.current.offsetHeight}px`
+  }, [shown])
+
+  const add = (id: string) => setBag(b => ({ ...b, [id]: (b[id] || 0) + 1 }))
+
+  return (
+    <section className="shop" aria-label="Shop">
+      <h2 className="section-title" data-section="shop">Shop</h2>
+      <div className="chips" role="tablist" aria-label="Categories">
+        {cats.map(c => (
+          <button key={c.id} type="button" role="tab" aria-selected={cat === c.id} className={`chip${cat === c.id ? ' on' : ''}`} onClick={() => pick(c.id)}>{c.label}</button>
+        ))}
+      </div>
+
+      <div className="shop-wrap" ref={wrap} onTransitionEnd={e => { if (e.target === wrap.current && e.propertyName === 'height') wrap.current!.style.height = '' }}>
+        <div className="shop-grid" ref={grid}>
+          {inCat(shown).map(p => (
+            <article key={p.id} data-id={p.id} className={`card${leaving.includes(p.id) ? ' out' : ''}`} style={{ '--c1': p.bg[0], '--c2': p.bg[1] } as React.CSSProperties}>
+              <div className="card-pic"><img src={p.img} alt={p.alt} loading="lazy" draggable={false} /></div>
+              <h3 className="card-name">{p.name}</h3>
+              <div className="card-foot">
+                <span className="card-price"><small>₦</small>{p.price.toLocaleString('en-US')}</span>
+                <button type="button" className="card-add" aria-label={`Add ${p.name} for ₦${p.price}`} onClick={() => add(p.id)}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                  {bag[p.id] > 0 && <span key={bag[p.id]} className="card-count" aria-label={`${bag[p.id]} added`}>{bag[p.id]}</span>}
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}

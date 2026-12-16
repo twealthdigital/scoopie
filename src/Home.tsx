@@ -8,6 +8,7 @@ import berry from './assets/banner/berry.webp'
 import splash from './assets/banner/splash.webp'
 import pistachio from './assets/banner/pistachio-cup.webp'
 import Orbit from './Orbit'
+import Shop from './Shop'
 import NavBar from './NavBar'
 
 const BANNER_MS = 3500 // time each flavour stays on the banner
@@ -108,8 +109,9 @@ export default function Home() {
         </nav>
       </section>
 
-      <h2 className="section-title">Flavours</h2>
+      <h2 className="section-title" data-section="flavours">Flavours</h2>
       <Orbit onDetail={setAway} />
+      <Shop />
       <NavBar away={away} />
     </div>
   )
