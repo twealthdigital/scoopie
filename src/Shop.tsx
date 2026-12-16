@@ -116,6 +116,7 @@ export default function Shop({ onDetail }: { onDetail?: (open: boolean) => void 
           {inCat(shown).map(p => (
             <article key={p.id} data-id={p.id} className={`card${leaving.includes(p.id) ? ' out' : ''}`} style={{ '--c1': p.bg[0], '--c2': p.bg[1] } as React.CSSProperties}
               onClick={e => { if (!(e.target as HTMLElement).closest('.card-add')) open(p, e.currentTarget) }}>
+              <span className="card-bg" aria-hidden="true"><i /></span>
               <button type="button" className="card-pic" aria-label={`Open ${p.name}`}><img src={p.img} alt={p.alt} loading="lazy" draggable={false} /></button>
               <h3 className="card-name">{p.name}</h3>
               <div className="card-foot">

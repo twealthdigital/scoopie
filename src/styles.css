@@ -371,12 +371,16 @@ html { scrollbar-gutter: stable }
 .chip:focus-visible { outline: 3px solid #fca52e; outline-offset: 2px }
 .shop-wrap { margin-top: 36px; transition: height .5s cubic-bezier(.22, 1, .36, 1) }
 .shop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; row-gap: 38px }
-.card { cursor: pointer; position: relative; padding: 0 12px 12px; border-radius: 24px; background: linear-gradient(160deg, var(--c1), var(--c2)); box-shadow: 0 8px 20px #90062e1f;
-  transition: opacity .2s, scale .25s }
+.card { --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 220' preserveAspectRatio='none'%3E%3Cpath d='M0.0 140.0Q0 114 22.6 101.1L177.4 12.9Q200 0 200.0 26.0L200.0 194.0Q200 220 174.0 220.0L26.0 220.0Q0 220 0.0 194.0Z'/%3E%3C/svg%3E"); cursor: pointer; position: relative; padding: 0 12px 12px; transition: opacity .2s, scale .25s }
+/* The card is not a rounded square: its top edge slopes up from the left to the right, and the picture sits in the empty corner and rises out of it.
+   The shape is a mask, so the gradient fills it, and the shadow goes on a wrapper because a filter on the masked layer itself would be cut off. */
+.card-bg { position: absolute; inset: 0; filter: drop-shadow(0 8px 9px #90062e2e); pointer-events: none }
+.card-bg i { position: absolute; inset: 0; background: linear-gradient(160deg, var(--c1), var(--c2)); -webkit-mask: var(--shape) 0 0 / 100% 100% no-repeat; mask: var(--shape) 0 0 / 100% 100% no-repeat }
+.card > :not(.card-bg) { position: relative }
 .card.out { opacity: 0; scale: .9 }
-.card-pic { display: grid; place-items: center; width: calc(100% + 8px); height: 132px; margin: -24px -4px 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer }
+.card-pic { display: grid; place-items: center; width: calc(100% + 8px); height: 150px; margin: -34px -4px 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer }
 .card-pic:focus-visible { outline: 3px solid #fca52e; outline-offset: -3px; border-radius: 24px }
-.card-pic img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 10px 10px #90062e33); user-select: none }
+.card-pic img { display: block; translate: -5% 0; max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 10px 10px #90062e33); user-select: none }
 .card-name { margin-top: 4px; font: 800 1.02rem/1.15 'Baloo 2', sans-serif; color: #2a0610 }
 .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px }
 .card-price { font: 400 1.25rem/1 'Bagel Fat One', 'Baloo 2', sans-serif; color: #90062e }
