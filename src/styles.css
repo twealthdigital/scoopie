@@ -342,3 +342,10 @@ html { scrollbar-gutter: stable }
 .detail-add.added .lbl { max-width: 0; margin-left: 0; opacity: 0; transition: max-width .4s, margin-left .4s, opacity .12s }
 .detail.closing .detail-add[data-s] { transition: opacity .18s, transform .25s }
 @media (prefers-reduced-motion: reduce) { .detail-add, .detail-add *, .detail .detail-add[data-s] { transition-duration: .01s !important; transition-delay: 0s !important } }
+
+/* Nav coming back: no white strip. The glass can't blur correctly while an ancestor is being moved with a transform, so the bar now rises by its
+   position instead (nothing is transformed or promoted to its own layer), and nothing behind the glass is ever painted. */
+.nav-glass, .sheet, .more-glass { transform: none; will-change: auto; backface-visibility: visible }
+.dock { transform: none; transition: bottom .55s cubic-bezier(.3, .8, .25, 1), visibility 0s }
+.dock.away { transform: none; bottom: -100px; visibility: hidden; transition: bottom .45s cubic-bezier(.5, 0, .75, .4), visibility 0s .45s }
+@media (prefers-reduced-motion: reduce) { .dock, .dock.away { transition-duration: .01s !important; transition-delay: 0s !important } }
