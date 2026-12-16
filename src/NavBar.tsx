@@ -39,10 +39,6 @@ export default function NavBar() {
   const [open, setOpen] = useState(false) // the More panel
   const [lw, setLw] = useState<Record<Tab, number>>(guess)
   const dock = useRef<HTMLDivElement>(null)
-  const lock = useRef(0) // while a tap-driven scroll is under way, scrolling must not change the active tab
-  const tabRef = useRef<Tab>('home')
-  const cand = useRef<{ tab: Tab; since: number }>({ tab: 'home', since: 0 })
-  const recheck = useRef<() => void>(() => {})
   const labels = useRef<Partial<Record<Tab, HTMLSpanElement | null>>>({})
 
   // Measure each name so the wine pill fits it exactly, again once the font has loaded
@@ -70,29 +66,12 @@ export default function NavBar() {
       const overlaps = b.bottom > d.top - 14 && b.top < d.bottom + 14
       setCompact(overlaps)
       if (overlaps) setSide(b.left - s.left + b.width / 2 < s.width / 2 ? 'right' : 'left')
-
-      // Scrolling between the top of the page and the Flavours section switches between those two tabs (other tabs stay as chosen)
-      const head = document.querySelector('.home .section-title')
-      if (head && performance.now() > lock.current) {
-        // Flavours only takes over once its heading is well up the screen (under the top bar), or the page has run out
-        const bar = document.querySelector('.home .topbar')
-        const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 80
-        const reached = atEnd || head.getBoundingClientRect().top < (bar ? bar.getBoundingClientRect().bottom : 0) + (tabRef.current === 'flavours' ? 230 : 150)
-        // Only switch once the same answer has held for a moment, so a flick past the line doesn't make the bar flip back and forth
-        const want: Tab = reached ? 'flavours' : 'home'
-        const now = performance.now()
-        if (want !== cand.current.tab) { cand.current = { tab: want, since: now }; window.setTimeout(queue, 140) }
-        else if (now - cand.current.since >= 120) setTab(t => (t === 'home' || t === 'flavours' ? want : t))
-      }
     }
     const queue = () => { if (!raf) raf = requestAnimationFrame(check) }
-    const onEnd = () => { lock.current = 0; queue() } // a tap-driven scroll has landed: let scrolling decide the tab again
-    recheck.current = queue
     check()
     window.addEventListener('scroll', queue, { passive: true })
-    window.addEventListener('scrollend', onEnd)
     window.addEventListener('resize', queue)
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', queue); window.removeEventListener('scrollend', onEnd); window.removeEventListener('resize', queue) }
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', queue); window.removeEventListener('resize', queue) }
   }, [])
 
   // The panel only exists beside the small bar: close it when the bar grows back, on Escape, or on a tap outside
@@ -106,8 +85,6 @@ export default function NavBar() {
     return () => { window.removeEventListener('keydown', key); document.removeEventListener('pointerdown', out) }
   }, [open])
 
-  tabRef.current = tab
-
   const press = (id: Tab) => {
     setTab(id)
     setOpen(false)
@@ -117,9 +94,7 @@ export default function NavBar() {
     const head = document.querySelector('.home .section-title')
     const bar = document.querySelector('.home .topbar')
     const top = id === 'home' || !head ? 0 : Math.max(0, window.scrollY + head.getBoundingClientRect().top - (bar ? bar.getBoundingClientRect().bottom : 0) - 14)
-    lock.current = performance.now() + 1500
     window.scrollTo({ top, behavior: still ? 'auto' : 'smooth' })
-    window.setTimeout(() => recheck.current(), 1600)
   }
 
   const wide = (id: Tab) => ICON + GAP + lw[id] + SIDE * 2 // width of a tab that shows its name
