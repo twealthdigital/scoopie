@@ -48,9 +48,11 @@ export default function Offers() {
               <article key={o.id} className="offer" style={{ '--c1': o.bg[0], '--c2': o.bg[1], '--h': o.h, '--r': o.r } as React.CSSProperties}>
                 <div className="offer-bg">
                   <img className="offer-glow" src={o.img} alt="" aria-hidden="true" />
-                  <div className="offer-glass">
+                  <div className="offer-head">
                     <span className="offer-tag">{o.tag}</span>
                     <h3>{o.title}</h3>
+                  </div>
+                  <div className="offer-glass">
                     <p>{o.line}</p>
                     <span className="offer-pill">{o.pill}</span>
                     <div className="offer-row">
