@@ -71,15 +71,19 @@ body { overflow-x: clip }
 .home { --safe: max(58px, calc(env(safe-area-inset-top) + 8px)) }
 /* White strip behind the phone's status bar, so nothing scrolls under the clock or notch */
 .home::before { content: ""; position: fixed; z-index: 10; top: 0; left: 0; right: 0; height: var(--safe); background: #fff }
-.topbar { position: sticky; top: var(--safe); z-index: 9; display: flex; align-items: center; gap: 10px; margin-top: var(--safe); padding: 6px 12px 10px; background: transparent; transition: background .2s }
+.topbar { position: sticky; top: var(--safe); z-index: 9; display: flex; align-items: center; gap: 8px; margin-top: var(--safe); padding: 6px 12px 10px; background: transparent; transition: background .2s }
 .topbar.stuck { background: #fff }
-.brand { flex: none; position: relative; width: 92px; aspect-ratio: 1380 / 750 }
+.brand { flex: none; position: relative; width: 84px; aspect-ratio: 1380 / 750 }
 .brand img { position: absolute; inset: 0; width: 100%; height: 100% }
-.search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: 99px; background: #fff0f4; color: #90062e }
+.search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px; border-radius: 99px; background: #fff0f4; color: #90062e }
+.search input::placeholder { font-size: 13px }
 .search:focus-within { box-shadow: 0 0 0 2px #90062e }
 .search input { width: 100%; border: 0; outline: 0; background: none; color: #2a0610; font: 500 16px 'Baloo 2', sans-serif }
 .topbar svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round }
-.bell { border: 0; flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: #fff0f4; color: #90062e }
+.bell, .cart { border: 0; flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: #fff0f4; color: #90062e }
+.cart { position: relative; cursor: pointer }
+.cart-count { position: absolute; top: -4px; right: -4px; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border: 2px solid #fff; border-radius: 99px; background: #90062e; color: #fff; font: 800 .7rem/1 'Baloo 2', sans-serif; animation: badge-pop .45s cubic-bezier(.2, .9, .3, 1.4) }
+@keyframes badge-pop { from { scale: 0 } 60% { scale: 1.3 } }
 .alerts { position: absolute; top: 100%; right: 12px; padding: 14px 18px; border-radius: 18px; background: #fff; box-shadow: 0 10px 30px #2a061033; font-weight: 800 }
 
 /* Featured banner: full width, title on the left, cone on the right */

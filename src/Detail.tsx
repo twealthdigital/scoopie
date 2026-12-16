@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { flyToCart } from './cart'
 
 export type Item = { id: string; name: string; price: number; bg: string[]; img: string; alt: string; about: string }
 type Props = {
@@ -79,6 +80,7 @@ export default function Detail({ item, from, getSource, onAdd, onClosed }: Props
   // The button squeezes down to a round tick, holds a moment, then opens back out to full width
   const add = () => {
     if (added) return
+    flyToCart(img.current, { n: qty, dim: false })
     onAdd(qty)
     setAdded(true)
     window.setTimeout(() => setAdded(false), 1500)

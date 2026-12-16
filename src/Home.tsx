@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import shadow from './assets/shadow.webp'
 import scoopie from './assets/scoopie.webp'
 import cream from './assets/cream.webp'
@@ -50,6 +50,8 @@ export default function Home() {
   const [query, setQuery] = useState('')
   const [alerts, setAlerts] = useState(false)
   const [away, setAway] = useState(false) // the basket view is open: the nav slides out of the way
+  const [cart, setCart] = useState(0) // everything added so far, counted as each picture lands on the icon
+  const cartBtn = useRef<HTMLButtonElement>(null)
   const [stuck, setStuck] = useState(false) // topbar turns white once the page scrolls
 
   const [{ now, prev }, setSlide] = useState({ now: 0, prev: -1 })
@@ -61,6 +63,15 @@ export default function Home() {
     const t = setTimeout(() => go((now + 1) % slides.length), BANNER_MS)
     return () => clearTimeout(t)
   }, [now])
+
+  useEffect(() => {
+    const on = (e: Event) => {
+      setCart(c => c + ((e as CustomEvent<{ n: number }>).detail?.n ?? 1))
+      cartBtn.current?.animate([{ transform: 'none' }, { transform: 'scale(1.25) rotate(-10deg)', offset: 0.35 }, { transform: 'scale(.94) rotate(5deg)', offset: 0.65 }, { transform: 'none' }], { duration: 480, easing: 'ease-out' })
+    }
+    window.addEventListener('cart:add', on)
+    return () => window.removeEventListener('cart:add', on)
+  }, [])
 
   useEffect(() => {
     const onScroll = () => setStuck(window.scrollY > 8)
@@ -79,6 +90,10 @@ export default function Home() {
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
           <input type="search" placeholder="Search flavours" aria-label="Search flavours" value={query} onChange={e => setQuery(e.target.value)} />
         </label>
+        <button ref={cartBtn} className="cart" aria-label={cart ? `Basket, ${cart} added` : 'Basket'}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h7.6a1.6 1.6 0 0 0 1.6-1.2L20 8H6.2" /><circle cx="9.5" cy="19.3" r="1.3" /><circle cx="16.5" cy="19.3" r="1.3" /></svg>
+          {cart > 0 && <span key={cart} className="cart-count" aria-hidden="true">{cart}</span>}
+        </button>
         <button className="bell" aria-label="Notifications" aria-expanded={alerts} onClick={() => setAlerts(!alerts)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8M10 21h4" /></svg>
         </button>

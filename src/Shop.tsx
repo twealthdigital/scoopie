@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import Detail from './Detail'
+import { flyToCart } from './cart'
 import cone from './assets/saved-home-images/cone.webp'
 import oreo from './assets/saved-home-images/oreo.webp'
 import strawberry from './assets/saved-home-images/strawberry.webp'
@@ -98,7 +99,10 @@ export default function Shop({ onDetail }: { onDetail?: (open: boolean) => void 
     opener.current?.parentElement?.focus({ preventScroll: true })
   }
 
-  const add = (id: string) => setBag(b => ({ ...b, [id]: (b[id] || 0) + 1 }))
+  const add = (id: string, from: HTMLElement) => {
+    flyToCart(from.closest('.card')?.querySelector('.card-pic img'))
+    setBag(b => ({ ...b, [id]: (b[id] || 0) + 1 }))
+  }
 
   return (
     <section className="shop" aria-label="Shop">
@@ -118,7 +122,7 @@ export default function Shop({ onDetail }: { onDetail?: (open: boolean) => void 
               <h3 className="card-name">{p.name}</h3>
               <div className="card-foot">
                 <span className="card-price"><small>₦</small>{p.price.toLocaleString('en-US')}</span>
-                <button type="button" className="card-add" aria-label={`Add ${p.name} for ₦${p.price}`} onClick={() => add(p.id)}>
+                <button type="button" className="card-add" aria-label={`Add ${p.name} for ₦${p.price}`} onClick={e => add(p.id, e.currentTarget)}>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
                   {bag[p.id] > 0 && <span key={bag[p.id]} className="card-count" aria-label={`${bag[p.id]} added`}>{bag[p.id]}</span>}
                 </button>

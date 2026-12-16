@@ -5,6 +5,7 @@ import splashCup from './assets/banner/splash.webp'
 import pistaCup from './assets/banner/pistachio-cup.webp'
 import blueSplash from './assets/banner/blue-splash.webp'
 import Detail from './Detail'
+import { flyToCart } from './cart'
 
 // All pictures here have no background, so they can be shown big and burst out of the circle like the hero banner.
 // w = width of the big picture (in design units, 390 = phone width), price is a placeholder: change it here.
@@ -107,7 +108,10 @@ export default function Orbit({ onDetail }: { onDetail?: (open: boolean) => void
     onDetail?.(false)
     opener.current?.focus({ preventScroll: true })
   }
-  const add = () => setBag(b => ({ ...b, [cur.id]: (b[cur.id] || 0) + 1 }))
+  const add = () => {
+    flyToCart(root.current?.querySelector('.layer.front img'))
+    setBag(b => ({ ...b, [cur.id]: (b[cur.id] || 0) + 1 }))
+  }
 
   return (
     <section className="orbit" aria-label="Pick a flavour" ref={root}>
