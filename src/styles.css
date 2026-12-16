@@ -263,3 +263,9 @@ body { overflow-x: clip }
 .nav-label { transition: max-width .6s var(--ease), margin-left .6s var(--ease), opacity .2s }
 .nav-item.active .nav-label { transition: max-width .6s var(--ease), margin-left .6s var(--ease), opacity .3s .12s }
 .nav-glass, .sheet, .more-glass { transform: translateZ(0); backface-visibility: hidden; will-change: transform }
+
+/* Tab changes: the old icon + name and the new ones cross-fade together inside the pill, with no gap, no shrinking and no delay in between */
+.nav-item { scale: none; transition: opacity .25s, color .25s }
+.nav:not(.compact) .nav-item.more { opacity: 0; pointer-events: none; transition: opacity .2s }
+.nav.compact .nav-item:not(.active):not(.more) { opacity: 0; pointer-events: none; transition: opacity .2s }
+.nav-item.active .nav-label { transition: max-width .6s var(--ease), margin-left .6s var(--ease), opacity .25s }

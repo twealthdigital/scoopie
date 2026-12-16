@@ -40,6 +40,7 @@ export default function NavBar() {
   const [lw, setLw] = useState<Record<Tab, number>>(guess)
   const dock = useRef<HTMLDivElement>(null)
   const lock = useRef(0) // while a tap-driven scroll is under way, scrolling must not change the active tab
+  const tabRef = useRef<Tab>('home')
   const cand = useRef<{ tab: Tab; since: number }>({ tab: 'home', since: 0 })
   const recheck = useRef<() => void>(() => {})
   const labels = useRef<Partial<Record<Tab, HTMLSpanElement | null>>>({})
@@ -76,7 +77,7 @@ export default function NavBar() {
         // Flavours only takes over once its heading is well up the screen (under the top bar), or the page has run out
         const bar = document.querySelector('.home .topbar')
         const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 80
-        const reached = atEnd || head.getBoundingClientRect().top < (bar ? bar.getBoundingClientRect().bottom : 0) + 150
+        const reached = atEnd || head.getBoundingClientRect().top < (bar ? bar.getBoundingClientRect().bottom : 0) + (tabRef.current === 'flavours' ? 230 : 150)
         // Only switch once the same answer has held for a moment, so a flick past the line doesn't make the bar flip back and forth
         const want: Tab = reached ? 'flavours' : 'home'
         const now = performance.now()
@@ -104,6 +105,8 @@ export default function NavBar() {
     document.addEventListener('pointerdown', out)
     return () => { window.removeEventListener('keydown', key); document.removeEventListener('pointerdown', out) }
   }, [open])
+
+  tabRef.current = tab
 
   const press = (id: Tab) => {
     setTab(id)
