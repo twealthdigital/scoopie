@@ -76,10 +76,12 @@ export default function Detail({ item, from, getSource, onAdd, onClosed }: Props
     return () => window.removeEventListener('keydown', key)
   })
 
+  // The button squeezes down to a round tick, holds a moment, then opens back out to full width
   const add = () => {
+    if (added) return
     onAdd(qty)
     setAdded(true)
-    window.setTimeout(() => setAdded(false), 1400)
+    window.setTimeout(() => setAdded(false), 1500)
   }
   const stagger = (d: number) => ({ '--d': `${d}s` } as React.CSSProperties)
 
@@ -109,11 +111,12 @@ export default function Detail({ item, from, getSource, onAdd, onClosed }: Props
           </button>
         </div>
       </div>
-      <button type="button" className={`detail-add${added ? ' added' : ''}`} data-s="" style={stagger(0.86)} onClick={add}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          {added ? <path d="m5 12.5 4.5 4.5L19 7.5" /> : <><path d="M5.5 8h13l-1 11.5a1.5 1.5 0 0 1-1.5 1.4H8a1.5 1.5 0 0 1-1.5-1.4z" /><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5" /></>}
-        </svg>
-        {added ? 'Added to basket' : 'Add to basket'}
+      <button type="button" className={`detail-add${added ? ' added' : ''}`} data-s="" style={stagger(0.86)} onClick={add} aria-label={added ? 'Added to basket' : undefined}>
+        <span className="ic" aria-hidden="true">
+          <svg className="bag" viewBox="0 0 24 24"><path d="M5.5 8h13l-1 11.5a1.5 1.5 0 0 1-1.5 1.4H8a1.5 1.5 0 0 1-1.5-1.4z" /><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5" /></svg>
+          <svg className="tick" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+        </span>
+        <span className="lbl">Add to basket</span>
       </button>
     </div>,
     document.body,
