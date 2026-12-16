@@ -269,3 +269,11 @@ body { overflow-x: clip }
 .nav:not(.compact) .nav-item.more { opacity: 0; pointer-events: none; transition: opacity .2s }
 .nav.compact .nav-item:not(.active):not(.more) { opacity: 0; pointer-events: none; transition: opacity .2s }
 .nav-item.active .nav-label { transition: max-width .6s var(--ease), margin-left .6s var(--ease), opacity .25s }
+
+/* The white flash: the closed More panel and its circle sit right over the pill (same spot), and their blurred glass could flicker into view while the tab changed.
+   Closed, they are now fully hidden and have no blur at all; they only exist while the panel is open or closing. */
+.sheet, .more-glass { visibility: hidden; -webkit-backdrop-filter: none; backdrop-filter: none }
+.sheet { transition: left .75s var(--spring), top .75s var(--spring), width .75s var(--spring), height .75s var(--spring), opacity .2s .05s, visibility 0s .4s }
+.sheet.show { visibility: visible; -webkit-backdrop-filter: blur(24px) saturate(110%); backdrop-filter: blur(24px) saturate(110%); transition: left .75s var(--spring), top .75s var(--spring), width .75s var(--spring), height .75s var(--spring), opacity .2s, visibility 0s }
+.more-glass { transition: left .7s var(--spring), opacity .2s .05s, visibility 0s .4s }
+.nav.open .more-glass { visibility: visible; -webkit-backdrop-filter: blur(24px) saturate(110%); backdrop-filter: blur(24px) saturate(110%); transition: left .7s var(--spring), opacity .2s, visibility 0s }
