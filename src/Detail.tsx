@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { flyToCart } from './cart'
+import { flyToCart } from './flyToCart'
 
 export type Item = { id: string; name: string; price: number; bg: string[]; img: string; alt: string; about: string }
 type Props = {

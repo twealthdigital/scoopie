@@ -5,7 +5,7 @@ import splashCup from './assets/banner/splash.webp'
 import pistaCup from './assets/banner/pistachio-cup.webp'
 import blueSplash from './assets/banner/blue-splash.webp'
 import Detail from './Detail'
-import { flyToCart } from './cart'
+import { flyToCart } from './flyToCart'
 import { qtyOf, useBasket } from './basket'
 
 // All pictures here have no background, so they can be shown big and burst out of the circle like the hero banner.

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import Detail from './Detail'
-import { flyToCart } from './cart'
+import { flyToCart } from './flyToCart'
 import { qtyOf, useBasket } from './basket'
 import cone from './assets/saved-home-images/cone.webp'
 import oreo from './assets/saved-home-images/oreo.webp'
