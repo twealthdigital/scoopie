@@ -465,8 +465,9 @@ html { scrollbar-gutter: stable }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .offer-glass { background: #ffffffd9 } }
 .offer-glass > * { max-width: calc(var(--u) * 178) }
 /* The tag and the main words sit on the banner itself, above the glass */
-.offer-head { position: absolute; z-index: 1; left: calc(var(--u) * 18); top: calc(var(--u) * 16); width: calc(var(--u) * 150) }
-.offer-head h3 { margin-top: calc(var(--u) * 8); font: 400 calc(var(--u) * 27) / 1.04 'Bagel Fat One', 'Baloo 2', sans-serif; color: #830429; text-shadow: 0 2px 0 #ffffff80 }
+.offer-head { position: absolute; z-index: 1; left: calc(var(--u) * 18); top: calc(var(--u) * 16) }
+.offer-head h3 { margin-top: calc(var(--u) * 8); font: 400 calc(var(--u) * 25) / 1.06 'Bagel Fat One', 'Baloo 2', sans-serif; color: #830429; text-shadow: 0 2px 0 #ffffff80; white-space: nowrap }
+.offer-head h3 span { display: block }
 .offer-tag { padding: 1px calc(var(--u) * 9); border-radius: 99px; background: #ffffffa6; color: #90062e; font: 800 calc(var(--u) * 10.5) / 1.5 'Baloo 2', sans-serif; letter-spacing: .12em; text-transform: uppercase }
 .offer-glass p { font: 700 calc(var(--u) * 15.5) / 1.2 'Baloo 2', sans-serif; color: #2a0610 }
 .offer-row { display: flex; align-items: center; gap: calc(var(--u) * 10); margin-top: auto }

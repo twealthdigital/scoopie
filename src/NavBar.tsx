@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
-type Tab = 'home' | 'flavours' | 'shop' | 'categories' | 'profile'
+type Tab = 'home' | 'flavours' | 'shop' | 'offers' | 'profile'
 
 const icons: Record<Tab | 'more', JSX.Element> = {
   home: <path d="M4 11.2 12 4l8 7.2V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.2H9v5.2H5.5A1.5 1.5 0 0 1 4 19z" />,
   flavours: <><path d="M7.5 11.5a4.5 4.5 0 0 1 9 0z" /><path d="m8 11.5 4 9.5 4-9.5" /><path d="M10 14.2l2.2 4.6M13.4 13.4l-1 2.3" /></>,
   shop: <><path d="M5.5 8h13l-1 11.5a1.5 1.5 0 0 1-1.5 1.4H8a1.5 1.5 0 0 1-1.5-1.4z" /><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5" /></>,
-  categories: <><rect x="4" y="4" width="6.5" height="6.5" rx="2" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="2" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="2" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2" /></>,
+  offers: <><path d="M3.5 4.5v6.6l9.4 9.4a1.6 1.6 0 0 0 2.3 0l5.3-5.3a1.6 1.6 0 0 0 0-2.3L11.1 3.5H4.5a1 1 0 0 0-1 1z" /><circle cx="8" cy="8" r="1.3" /></>,
   profile: <><circle cx="12" cy="8.5" r="3.8" /><path d="M4.5 20c.8-3.6 3.7-5.6 7.5-5.6s6.7 2 7.5 5.6" /></>,
   more: <><circle cx="6" cy="12" r="1.3" /><circle cx="12" cy="12" r="1.3" /><circle cx="18" cy="12" r="1.3" /></>,
 }
@@ -15,7 +15,7 @@ const tabs: { id: Tab; label: string }[] = [
   { id: 'home', label: 'Home' },
   { id: 'flavours', label: 'Flavours' },
   { id: 'shop', label: 'Shop' },
-  { id: 'categories', label: 'Categories' },
+  { id: 'offers', label: 'Offers' },
   { id: 'profile', label: 'Profile' },
 ]
 
@@ -30,7 +30,7 @@ const PANEL_COLS = 3, CELL_W = 76, CELL_H = 64, CELL_GAP = 6, PANEL_PAD = 10, PA
 const PANEL_W = PANEL_COLS * CELL_W + (PANEL_COLS - 1) * CELL_GAP + PANEL_PAD * 2
 const PANEL_H = 2 * CELL_H + CELL_GAP + PANEL_PAD * 2
 const BAR_H = 60
-const guess: Record<Tab, number> = { home: 38, flavours: 54, shop: 36, categories: 68, profile: 40 } // name widths until measured
+const guess: Record<Tab, number> = { home: 38, flavours: 54, shop: 36, offers: 44, profile: 40 } // name widths until measured
 
 export default function NavBar({ away = false }: { away?: boolean }) {
   const [tab, setTab] = useState<Tab>('home')
@@ -73,7 +73,7 @@ export default function NavBar({ away = false }: { away?: boolean }) {
       setCompact(overlaps)
       if (overlaps) setSide(b.left - s.left + b.width / 2 < s.width / 2 ? 'right' : 'left')
 
-      // Scrolling moves the active tab down the page: Home, then Flavours, then Shop. Each one only takes over once its heading is well up
+      // Scrolling moves the active tab down the page: Home, then Flavours, then Shop, then Offers. Each one only takes over once its heading is well up
       // the screen (under the top bar), so Flavours stays lit all the way down to the Shop heading. Other tabs stay as chosen.
       if (performance.now() > lock.current) {
         const bar = document.querySelector('.home .topbar')
@@ -81,12 +81,12 @@ export default function NavBar({ away = false }: { away?: boolean }) {
         const top = (name: string) => document.querySelector(`.home [data-section="${name}"]`)?.getBoundingClientRect().top
         const reach = (name: Tab) => { const t = top(name); return t !== undefined && t < edge + (tabRef.current === name ? 230 : 150) }
         const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 80
-        const shopTop = top('shop')
-        const want: Tab = reach('shop') || (atEnd && shopTop !== undefined && shopTop < window.innerHeight) ? 'shop' : reach('flavours') ? 'flavours' : 'home'
+        const offersTop = top('offers')
+        const want: Tab = reach('offers') || (atEnd && offersTop !== undefined && offersTop < window.innerHeight) ? 'offers' : reach('shop') ? 'shop' : reach('flavours') ? 'flavours' : 'home'
         // Only switch once the same answer has held for a moment, so a flick past the line doesn't make the bar flip back and forth
         const now = performance.now()
         if (want !== cand.current.tab) { cand.current = { tab: want, since: now }; window.setTimeout(queue, 140) }
-        else if (now - cand.current.since >= 120) setTab(t => (t === 'home' || t === 'flavours' || t === 'shop' ? want : t))
+        else if (now - cand.current.since >= 120) setTab(t => (t === 'home' || t === 'flavours' || t === 'shop' || t === 'offers' ? want : t))
       }
     }
     const queue = () => { if (!raf) raf = requestAnimationFrame(check) }
@@ -115,8 +115,8 @@ export default function NavBar({ away = false }: { away?: boolean }) {
   const press = (id: Tab) => {
     setTab(id)
     setOpen(false)
-    if (id !== 'home' && id !== 'flavours' && id !== 'shop') return
-    // Home goes back to the top; Flavours and Shop bring their section up under the top bar
+    if (id !== 'home' && id !== 'flavours' && id !== 'shop' && id !== 'offers') return
+    // Home goes back to the top; Flavours, Shop and Offers bring their section up under the top bar (Offers is last, so it scrolls all the way down)
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const head = document.querySelector(`.home [data-section="${id}"]`)
     const bar = document.querySelector('.home .topbar')

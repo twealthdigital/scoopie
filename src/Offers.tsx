@@ -8,11 +8,11 @@ import splashCup from './assets/banner/splash.webp'
 // Offer wording and prices are placeholders: change them as you like.
 // For the Friday deal, unit is the price of one scoop: Grab adds 3 scoops and the basket charges for 2 (price = 2 x unit).
 // h = height of the big picture and r = how far it pushes out past the right edge (in design units, 390 = phone width).
-type Offer = { id: string; tag: string; title: string; line: string; pill: string; name: string; deal?: 'b2g1'; unit: number; price: number; was: number; bg: string[]; img: string; h: number; r: number; alt: string }
+type Offer = { id: string; tag: string; title: string[]; line: string; pill: string; name: string; deal?: 'b2g1'; unit: number; price: number; was: number; bg: string[]; img: string; h: number; r: number; alt: string }
 const offers: Offer[] = [
-  { id: 'friday', tag: 'Every Friday', title: 'More Scoops More Smiles', line: 'Buy 2 scoops, get 1 free', pill: 'You get 3, you pay for 2', name: 'Rainbow Sprinkle Scoops', deal: 'b2g1', unit: 2400, price: 4800, was: 7200, bg: ['#ffe3ec', '#ffc2d4'], img: rainbow, h: 390, r: -50, alt: 'Three scoops of ice cream with sprinkles, chocolate and a cherry on a waffle cone' },
-  { id: 'duo', tag: 'Choco lovers', title: 'Choco Drizzle Duo', line: 'Two chocolate cones, one price', pill: 'Save ₦600', name: 'Choco Drizzle Duo', unit: 5000, price: 5000, was: 5600, bg: ['#ffe9d6', '#f2c49a'], img: chocoCone, h: 390, r: -50, alt: 'Scoopie cone with chocolate drizzle and chocolate chunks' },
-  { id: 'cups', tag: 'Best value', title: 'Double Cup Deal', line: 'Pick any 2 cups', pill: 'Save ₦1,600', name: 'Double Cup Deal', unit: 6000, price: 6000, was: 7600, bg: ['#ead6dc', '#c79aa8'], img: splashCup, h: 270, r: -46, alt: 'Scoopie cup of cookies and cream with a chocolate splash' },
+  { id: 'friday', tag: 'Every Friday', title: ['More Scoops', 'More Smiles'], line: 'Buy 2 scoops, get 1 free', pill: 'You get 3, you pay for 2', name: 'Rainbow Sprinkle Scoops', deal: 'b2g1', unit: 2400, price: 4800, was: 7200, bg: ['#ffe3ec', '#ffc2d4'], img: rainbow, h: 390, r: -50, alt: 'Three scoops of ice cream with sprinkles, chocolate and a cherry on a waffle cone' },
+  { id: 'duo', tag: 'Choco lovers', title: ['Choco Drizzle', 'Duo'], line: 'Two chocolate cones, one price', pill: 'Save ₦600', name: 'Choco Drizzle Duo', unit: 5000, price: 5000, was: 5600, bg: ['#ffe9d6', '#f2c49a'], img: chocoCone, h: 390, r: -50, alt: 'Scoopie cone with chocolate drizzle and chocolate chunks' },
+  { id: 'cups', tag: 'Best value', title: ['Double Cup', 'Deal'], line: 'Pick any 2 cups', pill: 'Save ₦1,600', name: 'Double Cup Deal', unit: 6000, price: 6000, was: 7600, bg: ['#ead6dc', '#c79aa8'], img: splashCup, h: 270, r: -46, alt: 'Scoopie cup of cookies and cream with a chocolate splash' },
 ]
 
 const money = (n: number) => n.toLocaleString('en-US')
@@ -50,7 +50,7 @@ export default function Offers() {
                   <img className="offer-glow" src={o.img} alt="" aria-hidden="true" />
                   <div className="offer-head">
                     <span className="offer-tag">{o.tag}</span>
-                    <h3>{o.title}</h3>
+                    <h3>{o.title.map(l => <span key={l}>{l}</span>)}</h3>
                   </div>
                   <div className="offer-glass">
                     <p>{o.line}</p>
@@ -70,7 +70,7 @@ export default function Offers() {
           })}
         </div>
         <nav className="offer-dots" aria-label="Offers">
-          {offers.map((o, i) => <button key={o.id} type="button" aria-label={`Show ${o.title}`} aria-current={i === on} onClick={() => show(i)} />)}
+          {offers.map((o, i) => <button key={o.id} type="button" aria-label={`Show ${o.title.join(' ')}`} aria-current={i === on} onClick={() => show(i)} />)}
         </nav>
       </div>
     </section>
