@@ -6,6 +6,7 @@ import pistaCup from './assets/banner/pistachio-cup.webp'
 import blueSplash from './assets/banner/blue-splash.webp'
 import Detail from './Detail'
 import { flyToCart } from './cart'
+import { qtyOf, useBasket } from './basket'
 
 // All pictures here have no background, so they can be shown big and burst out of the circle like the hero banner.
 // w = width of the big picture (in design units, 390 = phone width), price is a placeholder: change it here.
@@ -42,7 +43,7 @@ export default function Orbit({ onDetail }: { onDetail?: (open: boolean) => void
   // rot is a smooth, ever-changing number: the ring drifts down a little every frame, so a flavour is in front when rot is close to a whole number.
   // rotInt (the nearest whole number) decides which flavour is active, and so when the big picture swaps.
   const [rot, setRot] = useState(0)
-  const [bag, setBag] = useState<Record<string, number>>({})
+  const items = useBasket()
   const rotInt = Math.round(rot)
   const front = mod(rotInt)
   const cur = scoops[front]
@@ -109,8 +110,7 @@ export default function Orbit({ onDetail }: { onDetail?: (open: boolean) => void
     opener.current?.focus({ preventScroll: true })
   }
   const add = () => {
-    flyToCart(root.current?.querySelector('.layer.front img'))
-    setBag(b => ({ ...b, [cur.id]: (b[cur.id] || 0) + 1 }))
+    flyToCart(root.current?.querySelector('.layer.front img'), { item: cur })
   }
 
   return (
@@ -173,14 +173,14 @@ export default function Orbit({ onDetail }: { onDetail?: (open: boolean) => void
           <button className="add" onClick={add} aria-label={`Add ${cur.name} for ₦${cur.price}`}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
             Add
-            {bag[cur.id] > 0 && <span className="count" aria-label={`${bag[cur.id]} added`}>{bag[cur.id]}</span>}
+            {qtyOf(items, cur.name) > 0 && <span className="count" aria-label={`${qtyOf(items, cur.name)} added`}>{qtyOf(items, cur.name)}</span>}
           </button>
         </div>
       </div>
 
       {detail && (
         <Detail item={scoops[detail.i]} from={detail.from} getSource={() => opener.current?.getBoundingClientRect() ?? null}
-          onAdd={n => setBag(b => ({ ...b, [scoops[detail.i].id]: (b[scoops[detail.i].id] || 0) + n }))} onClosed={closed} />
+          onClosed={closed} />
       )}
     </section>
   )

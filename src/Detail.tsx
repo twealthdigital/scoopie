@@ -7,7 +7,6 @@ type Props = {
   item: Item
   from: DOMRect // where the big picture was on the page when it was tapped
   getSource: () => DOMRect | null // where it is now, so it can fly back to exactly that spot
-  onAdd: (n: number) => void
   onClosed: () => void // the picture has landed back: the page can take over again
 }
 
@@ -16,7 +15,7 @@ type Props = {
 const FLY_IN = { ms: 720, delay: 180, ease: 'cubic-bezier(.22, 1, .36, 1)' } // the delay lets the nav get out of the way first
 const FLY_OUT = { ms: 600, delay: 80, ease: 'cubic-bezier(.5, 0, .15, 1)' }
 
-export default function Detail({ item, from, getSource, onAdd, onClosed }: Props) {
+export default function Detail({ item, from, getSource, onClosed }: Props) {
   const [open, setOpen] = useState(false)
   const [closing, setClosing] = useState(false)
   const [qty, setQty] = useState(1)
@@ -80,8 +79,7 @@ export default function Detail({ item, from, getSource, onAdd, onClosed }: Props
   // The button squeezes down to a round tick, holds a moment, then opens back out to full width
   const add = () => {
     if (added) return
-    flyToCart(img.current, { n: qty, dim: false })
-    onAdd(qty)
+    flyToCart(img.current, { n: qty, dim: false, item })
     setAdded(true)
     window.setTimeout(() => setAdded(false), 1500)
   }

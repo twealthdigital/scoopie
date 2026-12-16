@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import Detail from './Detail'
 import { flyToCart } from './cart'
+import { qtyOf, useBasket } from './basket'
 import cone from './assets/saved-home-images/cone.webp'
 import oreo from './assets/saved-home-images/oreo.webp'
 import strawberry from './assets/saved-home-images/strawberry.webp'
@@ -38,7 +39,7 @@ export default function Shop({ onDetail }: { onDetail?: (open: boolean) => void 
   const [cat, setCat] = useState<Cat>('all') // the chip that is lit
   const [shown, setShown] = useState<Cat>('all') // the category whose cards are on screen
   const [leaving, setLeaving] = useState<string[]>([]) // cards fading out before the swap
-  const [bag, setBag] = useState<Record<string, number>>({})
+  const items = useBasket()
   const wrap = useRef<HTMLDivElement>(null)
   const grid = useRef<HTMLDivElement>(null)
   const before = useRef(new Map<string, DOMRect>()) // where each card was before the change
@@ -99,10 +100,7 @@ export default function Shop({ onDetail }: { onDetail?: (open: boolean) => void 
     opener.current?.parentElement?.focus({ preventScroll: true })
   }
 
-  const add = (id: string, from: HTMLElement) => {
-    flyToCart(from.closest('.card')?.querySelector('.card-pic img'))
-    setBag(b => ({ ...b, [id]: (b[id] || 0) + 1 }))
-  }
+  const add = (p: (typeof products)[number], from: HTMLElement) => flyToCart(from.closest('.card')?.querySelector('.card-pic img'), { item: p })
 
   return (
     <section className="shop" aria-label="Shop">
@@ -122,9 +120,9 @@ export default function Shop({ onDetail }: { onDetail?: (open: boolean) => void 
               <h3 className="card-name">{p.name}</h3>
               <div className="card-foot">
                 <span className="card-price"><small>₦</small>{p.price.toLocaleString('en-US')}</span>
-                <button type="button" className="card-add" aria-label={`Add ${p.name} for ₦${p.price}`} onClick={e => add(p.id, e.currentTarget)}>
+                <button type="button" className="card-add" aria-label={`Add ${p.name} for ₦${p.price}`} onClick={e => add(p, e.currentTarget)}>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-                  {bag[p.id] > 0 && <span key={bag[p.id]} className="card-count" aria-label={`${bag[p.id]} added`}>{bag[p.id]}</span>}
+                  {qtyOf(items, p.name) > 0 && <span key={qtyOf(items, p.name)} className="card-count" aria-label={`${qtyOf(items, p.name)} added`}>{qtyOf(items, p.name)}</span>}
                 </button>
               </div>
             </article>
@@ -134,7 +132,7 @@ export default function Shop({ onDetail }: { onDetail?: (open: boolean) => void 
 
       {detail && (
         <Detail item={detail.p} from={detail.from} getSource={() => opener.current?.getBoundingClientRect() ?? null}
-          onAdd={n => setBag(b => ({ ...b, [detail.p.id]: (b[detail.p.id] || 0) + n }))} onClosed={closed} />
+          onClosed={closed} />
       )}
     </section>
   )

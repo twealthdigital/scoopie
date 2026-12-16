@@ -1,12 +1,17 @@
 // Fly an ice cream picture to the basket icon in the top bar. The picture lifts out of its place first, then arcs
 // up to the icon while it shrinks. When it lands, the page hears a "cart:add" event (Home counts it and bounces the icon).
+import { basket, type Product } from './basket'
+
 const DURATION = 900
 const STEPS = 28
 const ease = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2)
 
-export function flyToCart(el: Element | null | undefined, opts: { n?: number; dim?: boolean } = {}) {
+export function flyToCart(el: Element | null | undefined, opts: { n?: number; dim?: boolean; item?: Product } = {}) {
   const n = opts.n ?? 1
-  const landed = () => window.dispatchEvent(new CustomEvent('cart:add', { detail: { n } }))
+  const landed = () => {
+    if (opts.item) basket.add(opts.item, n) // counted when it lands
+    window.dispatchEvent(new CustomEvent('cart:add', { detail: { n } }))
+  }
   const target = document.querySelector<HTMLElement>('.topbar .cart')
   const src = el as HTMLImageElement | null | undefined
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
