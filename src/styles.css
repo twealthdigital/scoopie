@@ -122,11 +122,6 @@ body { overflow-x: clip }
 
 /* Round flavour picks under the banner */
 .section-title { margin: 14px 16px 0; font: 400 1.9rem/1.1 'Bagel Fat One', 'Baloo 2', sans-serif; color: #830429; letter-spacing: .01em; text-shadow: 0 3px 0 #fcd9a1 }
-.circles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 12px 12px 28px; padding: 0; list-style: none }
-.circles li { aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 3px solid #fff; box-shadow: 0 6px 16px #90062e24; animation: circle-pop .55s cubic-bezier(.2,.9,.3,1.3) both }
-.circles img { display: block; width: 100%; height: 100%; object-fit: cover }
-@keyframes circle-pop { from { opacity: 0; transform: translateY(24px) scale(.6) } }
-@media (prefers-reduced-motion: reduce) { .circles li { animation-duration: .01s; animation-delay: 0s !important } }
 
 /* Orbit: a big circle sits half off the left edge, an outer ring of flavours turns around it.
    Everything is drawn at 390px wide and scaled with --u, so it keeps its shape on any phone. */
@@ -157,7 +152,8 @@ body { overflow-x: clip }
 .bead img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20% }
 .bead:focus-visible, .add:focus-visible { outline: 3px solid #fca52e; outline-offset: 2px }
 /* Beads ride the ring all the way to the section's top and bottom edges, where they slide out of view */
-.fade { position: absolute; inset: 0 }
+.fade { position: absolute; inset: 0; pointer-events: none }
+.fade .bead { pointer-events: auto }
 /* Soft white fade over the top edge, so the cut where the circle and ring stop is not visible */
 .stage::before { content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: calc(var(--u) * 92); pointer-events: none;
   background: linear-gradient(#fff 0%, #fff 40%, #ffffffd9 56%, #ffffff66 78%, #fff0 100%) }
@@ -277,3 +273,56 @@ body { overflow-x: clip }
 .sheet.show { visibility: visible; -webkit-backdrop-filter: blur(24px) saturate(110%); backdrop-filter: blur(24px) saturate(110%); transition: left .75s var(--spring), top .75s var(--spring), width .75s var(--spring), height .75s var(--spring), opacity .2s, visibility 0s }
 .more-glass { transition: left .7s var(--spring), opacity .2s .05s, visibility 0s .4s }
 .nav.open .more-glass { visibility: visible; -webkit-backdrop-filter: blur(24px) saturate(110%); backdrop-filter: blur(24px) saturate(110%); transition: left .7s var(--spring), opacity .2s, visibility 0s }
+
+/* ---- Tapping the big picture: the basket view ---- */
+html { scrollbar-gutter: stable }
+.layer.front img { pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent }
+.layer.front img:focus-visible { outline: 3px solid #fca52e; outline-offset: -3px; border-radius: 24px }
+
+/* The nav slides down and out of sight first, and comes back once the picture has landed */
+.dock { transition: transform .5s cubic-bezier(.3, .8, .25, 1), visibility 0s }
+.dock.away { transform: translateY(calc(100% + 40px)); visibility: hidden; transition: transform .45s cubic-bezier(.5, 0, .75, .4), visibility 0s .45s }
+.dock.away .nav { pointer-events: none }
+
+.detail { --safe: max(58px, calc(env(safe-area-inset-top) + 8px)); --out: cubic-bezier(.2, .9, .3, 1.05);
+  position: fixed; z-index: 40; top: 0; bottom: 0; left: max(0px, calc(50% - 280px)); width: min(100%, 560px); display: flex; flex-direction: column;
+  padding: calc(var(--safe) + 54px) 14px calc(env(safe-area-inset-bottom) + 18px); color: #2a0610; overflow: hidden }
+.detail-bg { position: absolute; inset: 0; background: #fff; opacity: 0; transition: opacity .35s .1s }
+.detail.open .detail-bg { opacity: 1 }
+.detail-back { position: absolute; z-index: 2; left: 14px; top: calc(var(--safe) + 2px); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: #fff0f4; color: #90062e; cursor: pointer; opacity: 0; scale: .8; transition: opacity .3s .3s, scale .4s .3s var(--out) }
+.detail.open .detail-back { opacity: 1; scale: 1 }
+.detail-back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
+.detail-back:focus-visible, .detail-add:focus-visible, .detail-qty button:focus-visible { outline: 3px solid #fca52e; outline-offset: 2px }
+
+/* The card the picture lands on, in the flavour's colours */
+.detail-card { position: relative; flex: none; height: clamp(210px, 38vh, 340px); border-radius: 32px; border: 4px solid #fff; background: linear-gradient(160deg, var(--c1), var(--c2));
+  box-shadow: 0 0 0 1.5px #90062e26, 0 14px 34px #90062e2e; opacity: 0; transform: scale(.9) translateY(10px); transition: opacity .45s .25s, transform .6s .25s var(--out) }
+.detail.open .detail-card { opacity: 1; transform: none }
+.detail-img { position: absolute; z-index: 1; transform-origin: 0 0; pointer-events: none; user-select: none; filter: drop-shadow(0 14px 14px #90062e33) }
+
+.detail-info { position: relative; flex: 1; min-height: 0; overflow: auto; padding: 18px 6px 4px; overscroll-behavior: contain }
+.detail-name { font: 400 2.1rem/1.1 'Bagel Fat One', 'Baloo 2', sans-serif; color: #120208; text-shadow: 0 3px 0 #fcd9a1 }
+.detail-about { margin-top: 8px; font-size: 1.02rem; line-height: 1.45; font-weight: 500; color: #5b3a44 }
+.detail-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 6px }
+.detail-price { font: 400 2rem/1.1 'Bagel Fat One', 'Baloo 2', sans-serif; color: #90062e; text-shadow: 0 3px 0 #fcd9a1 }
+.detail-price small { margin-right: 2px; font: 800 .6em 'Baloo 2', sans-serif }
+.detail-qty { display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 99px; background: #fff0f4; color: #90062e }
+.detail-qty button { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #90062e; cursor: pointer; box-shadow: 0 2px 6px #90062e1f }
+.detail-qty button:disabled { opacity: .4; cursor: default }
+.detail-qty svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round }
+.detail-qty output { min-width: 30px; text-align: center; font-weight: 800; font-size: 1.1rem }
+.detail-add { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 56px; padding: 0; border: 0; border-radius: 99px; background: #90062e; color: #fff;
+  font: 800 1.08rem 'Baloo 2', sans-serif; cursor: pointer; box-shadow: 0 5px 0 #fcd9a1; transition: opacity .4s var(--d), transform .55s var(--d) var(--out), background .3s }
+.detail-add:active { transform: translateY(3px) !important; box-shadow: 0 2px 0 #fcd9a1 }
+.detail-add.added { background: #1f7a4a }
+.detail-add svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round }
+
+/* The words, price and button come in one after another once the picture is up; going back they leave together, quickly */
+.detail [data-s] { opacity: 0; transform: translateY(18px); transition: opacity .4s var(--d), transform .55s var(--d) var(--out) }
+.detail.open [data-s] { opacity: 1; transform: none }
+.detail.closing [data-s] { opacity: 0; transform: translateY(10px); transition: opacity .18s, transform .25s }
+.detail.closing .detail-card { opacity: 0; transform: scale(.94); transition: opacity .35s .12s, transform .45s .12s }
+.detail.closing .detail-back { opacity: 0; scale: .8; transition: opacity .15s, scale .2s }
+.detail.closing .detail-bg { opacity: 0; transition: opacity .3s .3s }
+@media (prefers-reduced-motion: reduce) { .dock, .dock.away, .detail *, .detail-bg { transition-duration: .01s !important; transition-delay: 0s !important } }

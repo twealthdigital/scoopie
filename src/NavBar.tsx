@@ -32,13 +32,15 @@ const PANEL_H = 2 * CELL_H + CELL_GAP + PANEL_PAD * 2
 const BAR_H = 60
 const guess: Record<Tab, number> = { home: 38, flavours: 54, shop: 36, categories: 68, profile: 40 } // name widths until measured
 
-export default function NavBar() {
+export default function NavBar({ away = false }: { away?: boolean }) {
   const [tab, setTab] = useState<Tab>('home')
   const [compact, setCompact] = useState(false)
   const [side, setSide] = useState<'left' | 'right'>('right') // the side the small bar docks to, away from the price and Add button
   const [open, setOpen] = useState(false) // the More panel
   const [lw, setLw] = useState<Record<Tab, number>>(guess)
   const dock = useRef<HTMLDivElement>(null)
+  const awayRef = useRef(away)
+  awayRef.current = away
   const lock = useRef(0) // while a tap-driven scroll is under way, scrolling must not change the active tab
   const tabRef = useRef<Tab>('home')
   const cand = useRef<{ tab: Tab; since: number }>({ tab: 'home', since: 0 })
@@ -63,7 +65,7 @@ export default function NavBar() {
       raf = 0
       const buy = document.querySelector('.orbit .buy')
       const stage = document.querySelector('.orbit .stage')
-      if (!buy || !stage || !dock.current) return
+      if (!buy || !stage || !dock.current || awayRef.current) return // hidden: keep the shape it had
       const b = buy.getBoundingClientRect()
       const s = stage.getBoundingClientRect()
       const d = dock.current.getBoundingClientRect()
@@ -96,7 +98,7 @@ export default function NavBar() {
   }, [])
 
   // The panel only exists beside the small bar: close it when the bar grows back, on Escape, or on a tap outside
-  useEffect(() => { if (!compact) setOpen(false) }, [compact])
+  useEffect(() => { if (!compact || away) setOpen(false) }, [compact, away])
   useEffect(() => {
     if (!open) return
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
@@ -137,7 +139,7 @@ export default function NavBar() {
   const grid = [[0, 1, 2], [3, 4]]
 
   return (
-    <div className="dock" ref={dock}>
+    <div className={`dock${away ? ' away' : ''}`} ref={dock} aria-hidden={away}>
       <nav className={`nav${compact ? ' compact' : ''}${open ? ' open' : ''}`} aria-label="Main"
         style={{ width: total, left, gridTemplateColumns: cols.map(c => `${c}px`).join(' ') }}>
         <span className="nav-glass" aria-hidden="true" />

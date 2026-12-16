@@ -4,15 +4,21 @@ import berryCup from './assets/banner/berry-cup.webp'
 import splashCup from './assets/banner/splash.webp'
 import pistaCup from './assets/banner/pistachio-cup.webp'
 import blueSplash from './assets/banner/blue-splash.webp'
+import Detail from './Detail'
 
 // All pictures here have no background, so they can be shown big and burst out of the circle like the hero banner.
 // w = width of the big picture (in design units, 390 = phone width), price is a placeholder: change it here.
 const scoops = [
-  { id: 'pista', name: 'Pista Crush', price: 3500, bg: ['#eaf7d8', '#c9e8a4'], img: pistaCup, w: 372, alt: 'Scoopie cup of pistachio ice cream with berry sauce' },
-  { id: 'splash', name: 'Cookie Splash', price: 3800, bg: ['#ead6dc', '#c79aa8'], img: splashCup, w: 372, alt: 'Scoopie cup of cookies and cream with chocolate splash' },
-  { id: 'berry', name: 'Berry Blast', price: 3200, bg: ['#ffe9d6', '#ffc9a6'], img: berryCup, w: 372, alt: 'Scoopie cup of vanilla ice cream with berry sauce and cookie pieces' },
-  { id: 'choco', name: 'Choco Swirl', price: 2800, bg: ['#ffe3ec', '#ffc2d4'], img: cone, w: 300, alt: 'Chocolate swirl ice cream cone' },
-  { id: 'blue', name: 'Blue Splash', price: 3000, bg: ['#e4eeff', '#a9c6ff'], img: blueSplash, w: 300, alt: 'Scoopie tub of vanilla ice cream with blue swirl and pistachios' },
+  { id: 'pista', name: 'Pista Crush', price: 3500, bg: ['#eaf7d8', '#c9e8a4'], img: pistaCup, w: 372, alt: 'Scoopie cup of pistachio ice cream with berry sauce',
+    about: 'Creamy pistachio ice cream ribboned with sweet berry sauce and finished with crunchy pistachio pieces.' },
+  { id: 'splash', name: 'Cookie Splash', price: 3800, bg: ['#ead6dc', '#c79aa8'], img: splashCup, w: 372, alt: 'Scoopie cup of cookies and cream with chocolate splash',
+    about: 'Cookies and cream ice cream with a rich chocolate splash and plenty of cookie crumbs.' },
+  { id: 'berry', name: 'Berry Blast', price: 3200, bg: ['#ffe9d6', '#ffc9a6'], img: berryCup, w: 372, alt: 'Scoopie cup of vanilla ice cream with berry sauce and cookie pieces',
+    about: 'Smooth vanilla ice cream swirled with berry sauce and topped with chunks of chocolate cookie.' },
+  { id: 'choco', name: 'Choco Swirl', price: 2800, bg: ['#ffe3ec', '#ffc2d4'], img: cone, w: 300, alt: 'Chocolate swirl ice cream cone',
+    about: 'Silky chocolate ice cream swirled high in a crisp waffle cone and dipped in glossy chocolate.' },
+  { id: 'blue', name: 'Blue Splash', price: 3000, bg: ['#e4eeff', '#a9c6ff'], img: blueSplash, w: 300, alt: 'Scoopie tub of vanilla ice cream with blue swirl and pistachios',
+    about: 'Vanilla ice cream with a bright blue swirl, finished with a sprinkle of pistachio crunch.' },
 ]
 
 const N = scoops.length
@@ -31,7 +37,7 @@ const offset = (i: number, rot: number) => {
 const mod = (a: number) => ((a % N) + N) % N
 const smooth = (t: number) => t * t * (3 - 2 * t)
 
-export default function Orbit() {
+export default function Orbit({ onDetail }: { onDetail?: (open: boolean) => void }) {
   // rot is a smooth, ever-changing number: the ring drifts down a little every frame, so a flavour is in front when rot is close to a whole number.
   // rotInt (the nearest whole number) decides which flavour is active, and so when the big picture swaps.
   const [rot, setRot] = useState(0)
@@ -51,6 +57,9 @@ export default function Orbit() {
   const goto = useRef<number | null>(null) // set when someone taps a circle: glide there, then rest a while before drifting on
   const pauseUntil = useRef(0)
   const visible = useRef(true)
+  const paused = useRef(false) // true while the basket view is open: the ring and the big picture stand still
+  const [detail, setDetail] = useState<{ from: DOMRect; i: number } | null>(null)
+  const opener = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -61,7 +70,7 @@ export default function Orbit() {
     const tick = (now: number) => {
       const dt = Math.min(now - prev, 64)
       prev = now
-      if (visible.current) {
+      if (visible.current && !paused.current) {
         let r = rotRef.current
         if (goto.current !== null) {
           const d = goto.current - r
@@ -81,6 +90,23 @@ export default function Orbit() {
 
   // Tapping a circle glides the ring until that flavour is at the front (the nearest way round)
   const pick = (i: number) => { goto.current = i + N * Math.round((rotRef.current - i) / N) }
+  // Tapping the big picture opens the basket view: everything stops, the nav moves away, and the picture flies up to the card
+  const openDetail = () => {
+    const el = root.current?.querySelector<HTMLImageElement>('.layer.front img')
+    if (!el || detail) return
+    paused.current = true
+    goto.current = null
+    opener.current = el
+    setDetail({ from: el.getBoundingClientRect(), i: front })
+    onDetail?.(true)
+  }
+  const closed = () => {
+    setDetail(null)
+    paused.current = false
+    pauseUntil.current = performance.now() + 700 // a short rest, then the ring drifts on again
+    onDetail?.(false)
+    opener.current?.focus({ preventScroll: true })
+  }
   const add = () => setBag(b => ({ ...b, [cur.id]: (b[cur.id] || 0) + 1 }))
 
   return (
@@ -100,9 +126,13 @@ export default function Orbit() {
 
           {/* Each flavour is a full-size turning layer, so its picture sweeps in along the curve and stays upright */}
           {scoops.map((s, i) => (
-            <div key={s.id} className="layer" aria-hidden={i !== front}
+            <div key={s.id} className={`layer${i === front ? ' front' : ''}`} aria-hidden={i !== front}
               style={{ '--a': `${-offs[i] * BIG_STEP}deg`, '--w': `${s.w}`, opacity: offs[i] === 0 ? 1 : 0, transition: jumped(i) ? 'none' : undefined } as React.CSSProperties}>
-              <img src={s.img} alt={i === front ? s.alt : ''} />
+              {i === front ? (
+                <img src={s.img} alt="" role="button" tabIndex={0} aria-label={`View ${s.name} and add to basket`} draggable={false}
+                  style={detail ? { visibility: 'hidden' } : undefined}
+                  onClick={openDetail} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail() } }} />
+              ) : <img src={s.img} alt="" />}
             </div>
           ))}
 
@@ -143,6 +173,11 @@ export default function Orbit() {
           </button>
         </div>
       </div>
+
+      {detail && (
+        <Detail item={scoops[detail.i]} from={detail.from} getSource={() => opener.current?.getBoundingClientRect() ?? null}
+          onAdd={n => setBag(b => ({ ...b, [scoops[detail.i].id]: (b[scoops[detail.i].id] || 0) + n }))} onClosed={closed} />
+      )}
     </section>
   )
 }
