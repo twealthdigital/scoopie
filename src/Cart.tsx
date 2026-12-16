@@ -4,7 +4,7 @@ import shadow from './assets/shadow.webp'
 import scoopie from './assets/scoopie.webp'
 import cream from './assets/cream.webp'
 import drips from './assets/drips.webp'
-import { basket, useBasket } from './basket'
+import { basket, freeOf, lineTotal, useBasket } from './basket'
 
 const money = (n: number) => `₦${n.toLocaleString('en-US')}`
 
@@ -49,7 +49,7 @@ export default function Cart({ open, onClose }: { open: boolean; onClose: () => 
 
   if (!mounted) return null
   const live = items.filter(i => !out.includes(i.id))
-  const total = live.reduce((s, i) => s + i.price * i.qty, 0)
+  const total = live.reduce((s, i) => s + lineTotal(i), 0)
   const pieces = live.reduce((s, i) => s + i.qty, 0)
 
   return createPortal(
@@ -86,7 +86,12 @@ export default function Cart({ open, onClose }: { open: boolean; onClose: () => 
                       <div className="cart-thumb"><img src={it.img} alt={it.alt} draggable={false} /></div>
                       <div className="cart-info">
                         <h3 className="cart-name">{it.name}</h3>
-                        <span className="cart-unit">{money(it.price)} each</span>
+                        <span className="cart-unit">{money(it.price)} each{it.deal ? ' · buy 2, get 1 free' : ''}</span>
+                        {it.deal && (
+                          <span className={`cart-deal${freeOf(it) ? ' got' : ''}`}>
+                            {freeOf(it) ? `${it.qty} scoops: ${it.qty - freeOf(it)} paid + ${freeOf(it)} free` : `Add ${3 - it.qty} more to get 1 free`}
+                          </span>
+                        )}
                         <div className="cart-line">
                           <div className="cart-qty" role="group" aria-label={`Quantity of ${it.name}`}>
                             <button type="button" aria-label="One fewer" disabled={it.qty <= 1} onClick={() => basket.setQty(it.id, it.qty - 1)}>
@@ -97,7 +102,7 @@ export default function Cart({ open, onClose }: { open: boolean; onClose: () => 
                               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" /></svg>
                             </button>
                           </div>
-                          <span className="cart-total">{money(it.price * it.qty)}</span>
+                          <span className="cart-total">{freeOf(it) > 0 && <s>{money(it.price * it.qty)}</s>}{money(lineTotal(it))}</span>
                         </div>
                       </div>
                       <button type="button" className="cart-remove" aria-label={`Remove ${it.name}`} onClick={() => remove(it.id)}>
