@@ -362,10 +362,11 @@ html { scrollbar-gutter: stable }
 .chip:focus-visible { outline: 3px solid #fca52e; outline-offset: 2px }
 .shop-wrap { margin-top: 36px; transition: height .5s cubic-bezier(.22, 1, .36, 1) }
 .shop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; row-gap: 38px }
-.card { position: relative; padding: 0 12px 12px; border-radius: 24px; background: linear-gradient(160deg, var(--c1), var(--c2)); box-shadow: 0 8px 20px #90062e1f;
+.card { cursor: pointer; position: relative; padding: 0 12px 12px; border-radius: 24px; background: linear-gradient(160deg, var(--c1), var(--c2)); box-shadow: 0 8px 20px #90062e1f;
   transition: opacity .2s, scale .25s }
 .card.out { opacity: 0; scale: .9 }
-.card-pic { display: grid; place-items: center; height: 132px; margin: -24px -4px 0 }
+.card-pic { display: grid; place-items: center; width: calc(100% + 8px); height: 132px; margin: -24px -4px 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer }
+.card-pic:focus-visible { outline: 3px solid #fca52e; outline-offset: -3px; border-radius: 24px }
 .card-pic img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 10px 10px #90062e33); user-select: none }
 .card-name { margin-top: 4px; font: 800 1.02rem/1.15 'Baloo 2', sans-serif; color: #2a0610 }
 .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px }

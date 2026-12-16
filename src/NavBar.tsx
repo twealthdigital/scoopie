@@ -163,7 +163,7 @@ export default function NavBar({ away = false }: { away?: boolean }) {
           </div>
         </div>
         {tabs.map(t => (
-          <button key={t.id} type="button" className={`nav-item ${t.id}${tab === t.id ? ' active' : ''}`}
+          <button key={t.id} type="button" className={`nav-item tab-${t.id}${tab === t.id ? ' active' : ''}`}
             aria-label={t.label} aria-current={tab === t.id ? 'page' : undefined}
             tabIndex={compact && tab !== t.id ? -1 : 0}
             onClick={() => press(t.id)}>

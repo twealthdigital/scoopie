@@ -111,7 +111,7 @@ export default function Home() {
 
       <h2 className="section-title" data-section="flavours">Flavours</h2>
       <Orbit onDetail={setAway} />
-      <Shop />
+      <Shop onDetail={setAway} />
       <NavBar away={away} />
     </div>
   )
