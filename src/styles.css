@@ -491,3 +491,8 @@ html { scrollbar-gutter: stable }
 .offer-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; background: #90062e40; cursor: pointer; transition: width .35s, background .35s }
 .offer-dots button[aria-current="true"] { width: 24px; background: #90062e }
 @media (prefers-reduced-motion: reduce) { .offer-pic { animation: none; transform: rotate(5deg) } .offer-dots button { transition-duration: .01s } }
+
+/* Onboarding dots: the home banner's dot styles were leaking in and turning them wine. Keep them white, and lift them clear of the slide button. */
+.copy .dots { margin: 0 4px 26px }
+.copy .dots button::before { margin-top: 0; background: #ffffff73 }
+.copy .dots button[aria-current="true"]::before { background: #fff }
