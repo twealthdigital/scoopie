@@ -360,7 +360,7 @@ html { scrollbar-gutter: stable }
 @media (prefers-reduced-motion: reduce) { .dock, .dock.away { transition-duration: .01s !important; transition-delay: 0s !important } }
 
 /* ---- Shop: category chips and a 2 x 2 grid of cards. Each picture rises a little out of the top of its card. ---- */
-.shop { padding: 18px 12px 110px }
+.shop { padding: 18px 12px 34px }
 .shop .section-title { margin: 0 4px }
 .chips { display: flex; gap: 8px; margin: 12px -12px 0; padding: 4px 16px; overflow-x: auto; scrollbar-width: none }
 .chips::-webkit-scrollbar { display: none }
@@ -442,3 +442,44 @@ html { scrollbar-gutter: stable }
 .cart-empty p { margin: 0 0 14px; font: 500 .95rem/1.35 'Baloo 2', sans-serif; color: #5a0a22b3 }
 .cart-empty .cart-go { width: auto; padding: 0 30px }
 @media (prefers-reduced-motion: reduce) { .cart-panel, .cart-scrim, .cart-item, .cart-card { transition-duration: .01s !important; animation-duration: .01s !important; animation-delay: 0s !important } }
+
+/* ---- Offers: swipeable banners. Each has a big ice cream that rises out of the top, and a frosted glass panel with the words.
+   Drawn at 390px wide and scaled with --u. The track has padding on top so the pictures can rise without being cut off. ---- */
+.offers { container-type: inline-size; padding: 18px 0 110px }
+.offers .section-title { margin: 0 16px }
+.offers-stage { --u: calc(100cqw / 390) }
+.offer-track { display: flex; gap: calc(var(--u) * 12); margin-top: calc(var(--u) * -64); padding: calc(var(--u) * 134) calc(var(--u) * 70) calc(var(--u) * 26) calc(var(--u) * 12);
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: calc(var(--u) * 12); scrollbar-width: none }
+.offer-track::-webkit-scrollbar { display: none }
+.offer { position: relative; flex: none; width: calc(var(--u) * 336); height: calc(var(--u) * 300); scroll-snap-align: start }
+.offer-bg { position: absolute; inset: 0; overflow: hidden; border-radius: calc(var(--u) * 30); background: linear-gradient(160deg, var(--c1), var(--c2)); box-shadow: 0 12px 26px #90062e29 }
+/* A blurred copy of the picture gives the glass colour to frost */
+.offer-glow { position: absolute; right: calc(var(--u) * -70); top: calc(var(--u) * -40); height: calc(var(--u) * 400); width: auto; filter: blur(22px) saturate(1.5); opacity: .95 }
+.offer-glass { position: absolute; left: calc(var(--u) * 10); right: calc(var(--u) * 10); bottom: calc(var(--u) * 10); height: calc(var(--u) * 164); padding: calc(var(--u) * 12) calc(var(--u) * 14);
+  display: flex; flex-direction: column; align-items: flex-start; border-radius: calc(var(--u) * 24); border: 1.5px solid #ffffffbf;
+  background: linear-gradient(135deg, #ffffff9e, #ffffff4d); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: 0 10px 24px #90062e2e, inset 0 1px 0 #ffffffe6 }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .offer-glass { background: #ffffffd9 } }
+.offer-glass > * { max-width: calc(var(--u) * 176) }
+.offer-tag { padding: 1px calc(var(--u) * 9); border-radius: 99px; background: #ffffffa6; color: #90062e; font: 800 calc(var(--u) * 10.5) / 1.5 'Baloo 2', sans-serif; letter-spacing: .12em; text-transform: uppercase }
+.offer-glass h3 { margin-top: calc(var(--u) * 4); font: 400 calc(var(--u) * 22) / 1.05 'Bagel Fat One', 'Baloo 2', sans-serif; color: #830429 }
+.offer-glass p { margin-top: calc(var(--u) * 3); font: 700 calc(var(--u) * 12.5) / 1.2 'Baloo 2', sans-serif; color: #2a0610 }
+.offer-row { display: flex; align-items: center; gap: calc(var(--u) * 10); margin-top: auto }
+.offer-price { display: flex; flex-direction: column; font: 400 calc(var(--u) * 21) / 1 'Bagel Fat One', 'Baloo 2', sans-serif; color: #830429 }
+.offer-price small { margin-right: 1px; font: 800 .6em 'Baloo 2', sans-serif }
+.offer-price s { margin-top: 1px; font: 700 calc(var(--u) * 11) / 1 'Baloo 2', sans-serif; color: #2a0610a6 }
+.offer-btn { position: relative; display: flex; align-items: center; gap: 4px; height: max(36px, calc(var(--u) * 36)); padding: 0 calc(var(--u) * 15) 0 calc(var(--u) * 10); border: 0; border-radius: 99px; background: #90062e; color: #fff;
+  font: 800 .92rem 'Baloo 2', sans-serif; cursor: pointer; box-shadow: 0 3px 0 #fcd9a1; -webkit-tap-highlight-color: transparent }
+.offer-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #fcd9a1 }
+.offer-btn:focus-visible, .offer-dots button:focus-visible { outline: 3px solid #fca52e; outline-offset: 2px }
+.offer-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round }
+.offer-count { position: absolute; top: -8px; right: -6px; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 99px; background: #fff; color: #90062e;
+  font: 800 .75rem/1 'Baloo 2', sans-serif; box-shadow: 0 2px 6px #2a061033; animation: note-in .35s cubic-bezier(.2, .9, .3, 1.4) both }
+/* The big ice cream sits in front of the glass and rises well above the banner */
+.offer-pic { position: absolute; z-index: 2; right: calc(var(--u) * var(--r)); bottom: calc(var(--u) * -12); height: calc(var(--u) * var(--h)); pointer-events: none; transform-origin: 50% 100%; animation: offer-float 4.5s ease-in-out infinite alternate }
+.offer-pic img { display: block; height: 100%; width: auto; filter: drop-shadow(0 16px 14px #5a061e4d); user-select: none }
+@keyframes offer-float { from { transform: rotate(4deg) translateY(0) } to { transform: rotate(6.5deg) translateY(-7px) } }
+.offer-dots { display: flex; justify-content: center; gap: 8px; margin-top: calc(var(--u) * -6) }
+.offer-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; background: #90062e40; cursor: pointer; transition: width .35s, background .35s }
+.offer-dots button[aria-current="true"] { width: 24px; background: #90062e }
+@media (prefers-reduced-motion: reduce) { .offer-pic { animation: none; transform: rotate(5deg) } .offer-dots button { transition-duration: .01s } }

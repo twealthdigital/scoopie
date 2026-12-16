@@ -11,6 +11,7 @@ import splash from './assets/banner/splash.webp'
 import pistachio from './assets/banner/pistachio-cup.webp'
 import Orbit from './Orbit'
 import Shop from './Shop'
+import Offers from './Offers'
 import NavBar from './NavBar'
 
 const BANNER_MS = 3500 // time each flavour stays on the banner
@@ -129,6 +130,7 @@ export default function Home() {
       <h2 className="section-title" data-section="flavours">Flavours</h2>
       <Orbit onDetail={setAway} />
       <Shop onDetail={setAway} />
+      <Offers />
       <NavBar away={away || cartOpen} />
       <Cart open={cartOpen} onClose={() => { setCartOpen(false); cartBtn.current?.focus({ preventScroll: true }) }} />
     </div>
